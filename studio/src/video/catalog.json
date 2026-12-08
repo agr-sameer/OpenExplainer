@@ -1,0 +1,762 @@
+{
+"hookStat": {
+"label": "Hook number",
+"hero": true,
+"when": "the opening shock number",
+"props": {
+"value": "text",
+"label": "text"
+},
+"required": [
+"value"
+],
+"defaults": {
+"value": "9 days",
+"label": "FROM PEAK TO ZERO"
+}
+},
+"bigText": {
+"label": "Big words",
+"hero": true,
+"when": "a short punchy claim or question",
+"props": {
+"text": "text",
+"sub": "text"
+},
+"required": [
+"text"
+],
+"defaults": {
+"text": "One big question",
+"sub": ""
+}
+},
+"kinetic": {
+"label": "Kinetic typography",
+"hero": true,
+"when": "a memorable phrase, shown word by word; no numbers needed",
+"props": {
+"text": "text",
+"kicker": "text"
+},
+"required": [
+"text"
+],
+"defaults": {
+"text": "Small habits compound",
+"kicker": ""
+}
+},
+"flow": {
+"label": "Business model flow",
+"hero": true,
+"when": "how money or work moves between 2 to 4 parties or steps",
+"props": {
+"kicker": "text",
+"items": "items"
+},
+"required": [
+"items"
+],
+"defaults": {
+"kicker": "HOW IT WORKS",
+"items": [
+{
+"label": "Input",
+"display": "what goes in"
+},
+{
+"label": "Process",
+"display": "what happens"
+},
+{
+"label": "Output",
+"display": "what comes out"
+}
+]
+}
+},
+"dotField": {
+"label": "Dot count",
+"hero": true,
+"when": "a large count of things (buildings, stores, users)",
+"props": {
+"kicker": "text",
+"value": "number",
+"suffix": "text",
+"label": "text"
+},
+"required": [
+"value"
+],
+"defaults": {
+"kicker": "TODAY",
+"value": 800,
+"suffix": "+",
+"label": "things counted"
+}
+},
+"counter": {
+"label": "Counter ring",
+"hero": true,
+"when": "one important number counting up",
+"props": {
+"kicker": "text",
+"prefix": "text",
+"value": "number",
+"suffix": "text",
+"label": "text"
+},
+"required": [
+"value"
+],
+"defaults": {
+"kicker": "",
+"prefix": "",
+"value": 100,
+"suffix": "",
+"label": ""
+}
+},
+"moneyStack": {
+"label": "3D money stack",
+"hero": true,
+"when": "money invested, raised, spent or paid",
+"props": {
+"kicker": "text",
+"prefix": "text",
+"value": "number",
+"suffix": "text",
+"label": "text"
+},
+"required": [
+"value"
+],
+"defaults": {
+"kicker": "INVESTED",
+"prefix": "$",
+"value": 4.4,
+"suffix": "B",
+"label": ""
+}
+},
+"lineChart": {
+"label": "Line chart",
+"hero": true,
+"when": "a value changing over at least 3 points in time",
+"props": {
+"kicker": "text",
+"items": "items"
+},
+"required": [
+"items"
+],
+"minItems": 3,
+"defaults": {
+"kicker": "GROWTH",
+"items": [
+{
+"label": "2012",
+"value": 1,
+"display": "1"
+},
+{
+"label": "2015",
+"value": 10,
+"display": "10"
+},
+{
+"label": "2019",
+"value": 47,
+"display": "47"
+}
+]
+}
+},
+"barChart": {
+"label": "Bar chart",
+"hero": true,
+"when": "comparing 2 to 5 amounts",
+"props": {
+"kicker": "text",
+"items": "items"
+},
+"required": [
+"items"
+],
+"minItems": 2,
+"defaults": {
+"kicker": "COMPARED",
+"items": [
+{
+"label": "A",
+"value": 1.8,
+"display": "1.8"
+},
+{
+"label": "B",
+"value": 1.9,
+"display": "1.9"
+}
+]
+}
+},
+"donut": {
+"label": "Percent donut",
+"hero": true,
+"when": "a percentage or share",
+"props": {
+"kicker": "text",
+"value": "number",
+"label": "text"
+},
+"required": [
+"value"
+],
+"defaults": {
+"kicker": "SHARE",
+"value": 40,
+"label": "of the total"
+}
+},
+"chart": {
+"label": "Chart (editable)",
+"props": {
+"kicker": "text",
+"chartType": "text",
+"unit": "text",
+"items": "items"
+},
+"required": [
+"items"
+],
+"minItems": 1,
+"when": "your own data in any chart style",
+"defaults": {
+"kicker": "OVER TIME",
+"chartType": "bar",
+"unit": "",
+"items": [
+{
+"label": "2017",
+"value": 10,
+"display": ""
+},
+{
+"label": "2018",
+"value": 18,
+"display": ""
+},
+{
+"label": "2019",
+"value": 34,
+"display": ""
+}
+]
+}
+},
+"compare": {
+"label": "Before / after cards",
+"hero": true,
+"when": "two events or states set against each other",
+"props": {
+"kicker": "text",
+"items": "items"
+},
+"required": [
+"items"
+],
+"minItems": 2,
+"defaults": {
+"kicker": "BEFORE AND AFTER",
+"items": [
+{
+"label": "BEFORE",
+"display": "How it was"
+},
+{
+"label": "AFTER",
+"display": "How it is"
+}
+]
+}
+},
+"lossCard": {
+"label": "Loss card",
+"hero": true,
+"when": "a loss, debt or burn figure",
+"props": {
+"kicker": "text",
+"title": "text",
+"value": "text",
+"label": "text"
+},
+"required": [
+"value"
+],
+"defaults": {
+"kicker": "THE COST",
+"title": "TOTAL LOSS",
+"value": "-$1.6B",
+"label": ""
+}
+},
+"collapse": {
+"label": "Value collapse",
+"hero": true,
+"when": "something falling from a high value to a low one",
+"props": {
+"kicker": "text",
+"from": "text",
+"to": "text",
+"ratio": "number",
+"label": "text"
+},
+"required": [
+"from",
+"to"
+],
+"defaults": {
+"kicker": "THE DROP",
+"from": "100",
+"to": "≈ 0",
+"ratio": 0.03,
+"label": ""
+}
+},
+"timeline": {
+"label": "Timeline",
+"hero": true,
+"when": "3 to 5 dated events",
+"props": {
+"kicker": "text",
+"items": "items"
+},
+"required": [
+"items"
+],
+"minItems": 2,
+"defaults": {
+"kicker": "TIMELINE",
+"items": [
+{
+"label": "2010",
+"display": "It begins"
+},
+{
+"label": "2019",
+"display": "The peak"
+},
+{
+"label": "2023",
+"display": "The end"
+}
+]
+}
+},
+"list": {
+"label": "Checklist",
+"hero": true,
+"when": "2 to 4 reasons, mistakes or takeaways",
+"props": {
+"kicker": "text",
+"items": "items"
+},
+"required": [
+"items"
+],
+"minItems": 2,
+"defaults": {
+"kicker": "3 MISTAKES",
+"items": [
+{
+"label": "Moved too fast"
+},
+{
+"label": "Ignored the numbers"
+},
+{
+"label": "Never asked why"
+}
+]
+}
+},
+"bigWord": {
+"label": "Quoted word + price tag",
+"hero": true,
+"when": "one word or name that is the point, optionally with a price",
+"props": {
+"kicker": "text",
+"word": "text",
+"tag": "text",
+"tagLabel": "text"
+},
+"required": [
+"word"
+],
+"defaults": {
+"kicker": "THE WORD",
+"word": "WHY",
+"tag": "",
+"tagLabel": ""
+}
+},
+"nameCard": {
+"label": "Person card",
+"hero": true,
+"when": "a person resigns, is removed or enters the story",
+"props": {
+"kicker": "text",
+"tag": "text",
+"name": "text",
+"role": "text",
+"strike": "text"
+},
+"required": [
+"name"
+],
+"defaults": {
+"kicker": "LATER",
+"tag": "STEPPED DOWN",
+"name": "Name",
+"role": "Role",
+"strike": "yes"
+}
+},
+"stamp": {
+"label": "Rubber stamp",
+"hero": true,
+"when": "a verdict: bankrupt, banned, shut down, chapter 11",
+"props": {
+"text": "text",
+"sub": "text"
+},
+"required": [
+"text"
+],
+"defaults": {
+"text": "CLOSED",
+"sub": ""
+}
+},
+"quote": {
+"label": "Quote",
+"hero": true,
+"when": "words someone actually said",
+"props": {
+"text": "text",
+"by": "text"
+},
+"required": [
+"text"
+],
+"defaults": {
+"text": "…",
+"by": ""
+}
+},
+"statement": {
+"label": "Footage statement",
+"hero": true,
+"when": "let the footage carry the beat, with one short line on top",
+"props": {
+"text": "text",
+"sub": "text"
+},
+"required": [
+"text"
+],
+"defaults": {
+"text": "One simple idea",
+"sub": ""
+}
+},
+"burst": {
+"label": "Particle burst",
+"when": "accent on a win or a milestone",
+"props": {
+"color": "text"
+},
+"required": [],
+"defaults": {
+"color": "highlight"
+}
+},
+"globe3d": {
+"label": "3D globe",
+"hero": true,
+"when": "global reach, expansion to many countries or cities",
+"props": {
+"kicker": "text",
+"value": "text",
+"label": "text"
+},
+"required": [],
+"defaults": {
+"kicker": "WORLDWIDE",
+"value": "",
+"label": "reach"
+}
+},
+"coins3d": {
+"label": "3D coin rain",
+"hero": true,
+"when": "a big sum of money pouring in or burning",
+"props": {
+"kicker": "text",
+"value": "text",
+"label": "text"
+},
+"required": [
+"value"
+],
+"defaults": {
+"kicker": "FUNDING",
+"value": "$4.4B",
+"label": ""
+}
+},
+"tunnel3d": {
+"label": "3D backdrop: tunnel",
+"backdrop": true,
+"when": "a moving 3D tunnel behind another graphic, for a turning point",
+"props": {
+"color": "text"
+},
+"required": [],
+"defaults": {
+"color": "highlight"
+}
+},
+"particles3d": {
+"label": "3D backdrop: particle wave",
+"backdrop": true,
+"when": "a slow 3D particle wave behind another graphic, for tech or money themes",
+"props": {
+"color": "text"
+},
+"required": [],
+"defaults": {
+"color": "primary"
+}
+},
+"lowerThird": {
+"label": "Name strip",
+"when": "introduce a person or company",
+"props": {
+"name": "text",
+"role": "text"
+},
+"required": [
+"name"
+],
+"defaults": {
+"name": "Name",
+"role": "role"
+}
+},
+"welcome": {
+"label": "Welcome card",
+"hero": true,
+"auto": true,
+"props": {},
+"required": [],
+"defaults": {}
+},
+"title": {
+"label": "Title card",
+"hero": true,
+"auto": true,
+"props": {
+"headline": "text",
+"title": "text",
+"sub": "text"
+},
+"required": [
+"title"
+],
+"defaults": {
+"headline": "",
+"title": "TOPIC",
+"sub": ""
+}
+},
+"lesson": {
+"label": "Lesson card",
+"hero": true,
+"auto": true,
+"props": {
+"text": "text",
+"sub": "text"
+},
+"required": [
+"text"
+],
+"defaults": {
+"text": "The biggest lesson",
+"sub": ""
+}
+},
+"cta": {
+"label": "Follow card",
+"hero": true,
+"auto": true,
+"props": {
+"button": "text"
+},
+"required": [],
+"defaults": {
+"button": "FOLLOW"
+}
+},
+"endCard": {
+"label": "Logo end card",
+"hero": true,
+"auto": true,
+"props": {
+"note": "text"
+},
+"required": [],
+"defaults": {
+"note": ""
+}
+},
+"statGrid": {
+"label": "Stat grid",
+"hero": true,
+"when": "2 to 4 key numbers shown together, each with a label (facts, results, specs)",
+"props": {
+"kicker": "text",
+"items": "items"
+},
+"required": [
+"items"
+],
+"minItems": 2,
+"defaults": {
+"kicker": "AT A GLANCE",
+"items": [
+{
+"label": "Speed",
+"display": "3x"
+},
+{
+"label": "Cost",
+"display": "-40%"
+},
+{
+"label": "Users",
+"display": "2M"
+},
+{
+"label": "Years",
+"display": "12"
+}
+]
+}
+},
+"steps": {
+"label": "Numbered steps",
+"hero": true,
+"when": "a process or how-to in 3 to 5 ordered steps",
+"props": {
+"kicker": "text",
+"items": "items"
+},
+"required": [
+"items"
+],
+"minItems": 3,
+"defaults": {
+"kicker": "HOW TO",
+"items": [
+{
+"label": "Start",
+"display": "Begin with the basics"
+},
+{
+"label": "Build",
+"display": "Add one thing at a time"
+},
+{
+"label": "Check",
+"display": "Test what you made"
+}
+]
+}
+},
+"ranking": {
+"label": "Ranking bars",
+"hero": true,
+"when": "a top-3 to top-5 ranking where bar length shows the value",
+"props": {
+"kicker": "text",
+"items": "items"
+},
+"required": [
+"items"
+],
+"minItems": 2,
+"defaults": {
+"kicker": "TOP 3",
+"items": [
+{
+"label": "First",
+"value": 90,
+"display": "90"
+},
+{
+"label": "Second",
+"value": 60,
+"display": "60"
+},
+{
+"label": "Third",
+"value": 35,
+"display": "35"
+}
+]
+}
+},
+"definition": {
+"label": "Definition card",
+"hero": true,
+"when": "naming and explaining one term or concept in a sentence",
+"props": {
+"kicker": "text",
+"term": "text",
+"meaning": "text"
+},
+"required": [
+"term"
+],
+"defaults": {
+"kicker": "IN SIMPLE WORDS",
+"term": "Inflation",
+"meaning": "Prices rising over time, so the same money buys less."
+}
+},
+"versus": {
+"label": "Versus",
+"hero": true,
+"when": "two options, people or ideas set against each other with a short point each",
+"props": {
+"kicker": "text",
+"left": "text",
+"right": "text",
+"leftNote": "text",
+"rightNote": "text"
+},
+"required": [
+"left",
+"right"
+],
+"defaults": {
+"kicker": "VERSUS",
+"left": "Option A",
+"right": "Option B",
+"leftNote": "fast and cheap",
+"rightNote": "slow and strong"
+}
+}
+}

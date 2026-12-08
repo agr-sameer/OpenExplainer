@@ -1,0 +1,9 @@
+[
+  {"id":"marigold","name":"Marigold","colors":{"bg":"#0B1426","panel":"#16233A","text":"#FBF7EF","highlight":"#F4B63F","muted":"#8A97AD","primary":"#3DDC97","accent":"#FF6B5E","peri":"#8E9BFF"}},
+  {"id":"midnight-lime","name":"Midnight Lime","colors":{"bg":"#08090C","panel":"#171A20","text":"#F5F7F2","highlight":"#C6F432","muted":"#8B9099","primary":"#5EE6C1","accent":"#FF5D73","peri":"#9C8CFF"}},
+  {"id":"market-red","name":"Market Red","colors":{"bg":"#140A0C","panel":"#2A161A","text":"#FFF4F0","highlight":"#FF4D4D","muted":"#B49496","primary":"#38D39F","accent":"#FFB020","peri":"#7FB2FF"}},
+  {"id":"ocean","name":"Deep Ocean","colors":{"bg":"#041C24","panel":"#0B3440","text":"#EFFBFA","highlight":"#2EE6D6","muted":"#7FA7AC","primary":"#8CF27E","accent":"#FF8A65","peri":"#6CB8FF"}},
+  {"id":"violet","name":"Violet Pop","colors":{"bg":"#120B24","panel":"#241846","text":"#F8F5FF","highlight":"#FFD23F","muted":"#9F93C4","primary":"#4DE2A8","accent":"#FF5CA8","peri":"#8F7BFF"}},
+  {"id":"newsprint","name":"Newsprint","colors":{"bg":"#F4EFE4","panel":"#E6DDCB","text":"#17140F","highlight":"#B4531A","muted":"#6F675A","primary":"#1E7F55","accent":"#C0362C","peri":"#3C55A5"}},
+  {"id":"mono-gold","name":"Black & Gold","colors":{"bg":"#0A0A0A","panel":"#1B1A17","text":"#F7F3E8","highlight":"#E3B341","muted":"#8D877A","primary":"#D9D2C0","accent":"#E06C4F","peri":"#A89B7A"}}
+]
