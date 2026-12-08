@@ -1,6 +1,6 @@
 # OpenExplainer
 
-Any topic in, 9:16 explainer reel out (English, Hindi or Hinglish), on your own computer: trend research → script → draft (voice, graphics, footage) → review → edit → render.
+OpenExplainer is an AI-powered video generator that builds complete explainer videos from scratch using just a topic. It gives you full creative control over the entire pipeline—from scripts and voiceovers to sound effects and custom infographics powered by real-time effect generation directly in your browser.
 
 ## Start (Windows)
 1. Unzip into a **new, empty folder**.
