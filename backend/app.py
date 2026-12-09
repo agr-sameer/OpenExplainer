@@ -584,6 +584,16 @@ def voice_upload(name: str, consent: bool = False, transcript: str = "", file: U
         return voices.save(name, src, transcript, "", "your recording")
 
 
+@app.post("/api/voices/eleven")
+def eleven_add(body: dict):
+    return voices.eleven_add(body.get("id"), body.get("name", ""))
+
+
+@app.delete("/api/voices/eleven/{vid}")
+def eleven_remove(vid: str):
+    return voices.eleven_remove(vid)
+
+
 @app.delete("/api/voices/{vid}")
 def voice_delete(vid: str):
     voices.delete(vid)

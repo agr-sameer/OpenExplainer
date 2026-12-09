@@ -300,3 +300,15 @@ h1{font-weight:500}
 .panelmenu .menu{position:absolute;right:0;top:32px;z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:6px;min-width:160px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .dock-panel .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.dock-panel .grid>*{min-width:0}
 .dock-panel .grid>button{flex-direction:column;align-items:flex-start;white-space:normal;text-align:left;height:auto;padding:8px 10px}
+/* settings: horizontal tabs, skills editor */
+.settings-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 16px;overflow-x:auto;scrollbar-width:none}
+.settings-tabs button{flex:none;border:0;border-radius:0;background:transparent;color:var(--muted);padding:10px 14px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.settings-tabs button:hover{color:var(--text)}.settings-tabs button.on{color:var(--text);border-bottom-color:var(--accent)}
+.settings-body{min-height:0}.settings-pane.wide{max-width:none}
+.skill-edit{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
+.skill-edit .rail{border:1px solid var(--line);border-radius:10px;max-height:calc(100vh - 220px);position:sticky;top:0}
+.skill-editor{display:flex;flex-direction:column;gap:12px;min-width:0}.skill-editor h2{margin:0}
+.skill-text{font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.5;resize:vertical;min-height:260px}
+.rail-item:disabled{opacity:.5}
+@media(max-width:800px){.skill-edit{grid-template-columns:1fr}.skill-edit .rail{position:static;max-height:240px}}
+.skill-edit .rail-item{flex:none;height:auto;min-height:44px}.skill-edit .rail-list{min-height:0}

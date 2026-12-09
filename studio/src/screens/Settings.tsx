@@ -6,16 +6,17 @@ import { AdvancedSettings, Field } from "./AdvancedSettings";
 import { BrandSettings } from "./BrandSettings";
 import { VoiceEngines } from "./VoiceEngines";
 import { ModelPicker, Service } from "./ModelPicker";
+import { SkillsPanel } from "./SkillsPanel";
+import { ElevenVoices } from "./ElevenVoices";
 
 const KEY: Record<Service, string> = { nvidia: "NVIDIA_API_KEY", google: "GOOGLE_API_KEY", ollama: "" };
 const WRITER: Record<Service, string> = { nvidia: "NVIDIA_MODEL", google: "GOOGLE_MODEL", ollama: "OLLAMA_MODEL" };
 const EYES: Record<Service, string> = { nvidia: "NVIDIA_VISION_MODEL", google: "GOOGLE_VISION_MODEL", ollama: "VISION_MODEL" };
 
 type View = { secrets: Record<string, { label: string; set: boolean; hint: string }>; values: Record<string, string>; choices: Record<string, string[]>; fields: Field[] };
-type Example = { name: string; description: string; stages: string[]; installed: boolean; size: number };
-type Skill = { name: string; description: string; private: boolean; stages: string[]; on: boolean; shortened: boolean; tooBig: boolean };
+export type Example = { name: string; description: string; stages: string[]; installed: boolean; size: number };
+export type Skill = { name: string; description: string; private: boolean; stages: string[]; on: boolean; shortened: boolean; tooBig: boolean };
 type Ready = { ok: boolean; items: { id: string; label: string; ok: boolean; detail: string; fix: string; needed: boolean }[] };
-const STAGES = ["topics", "trends", "hooks", "script", "critic", "director", "ai-edit", "footage"];
 
 export const Settings: React.FC<{ fail: (e: unknown) => void; run: (path: string, body?: unknown) => Promise<any>; busy: boolean }> = ({ fail, run, busy }) => {
   const [view, setView] = useState<View | null>(null);
@@ -26,8 +27,6 @@ export const Settings: React.FC<{ fail: (e: unknown) => void; run: (path: string
   const [skills, setSkills] = useState<Skill[]>([]);
   const [ready, setReady] = useState<Ready | null>(null);
   const [tested, setTested] = useState("");
-  const [mine, setMine] = useState({ name: "", description: "", body: "", stages: [] as string[] });
-  const [editing, setEditing] = useState("");
   const [examples, setExamples] = useState<Example[]>([]);
   const [tab, setTab] = useState(() => { try { return localStorage.getItem("oe.settings") || "keys"; } catch { return "ai"; } });
   useEffect(() => { try { localStorage.setItem("oe.settings", tab); } catch { /* private window */ } }, [tab]);
@@ -73,13 +72,11 @@ export const Settings: React.FC<{ fail: (e: unknown) => void; run: (path: string
         <div className="grow"><h1>Settings</h1><p className="muted">Changes are saved as you make them.</p></div>
         <span role="status" className="muted">{note}</span>
       </div>
-      <div className="script-grid settings-grid">
-        <aside className="rail" aria-label="Settings sections">
-          <div className="rail-list" role="tablist" aria-orientation="vertical">
-            {TABS.map(([id, name]) => <button key={id} role="tab" aria-selected={tab === id} className={"rail-item" + (tab === id ? " on" : "")} onClick={() => setTab(id)}><span className="rail-title">{name}</span></button>)}
-          </div>
-        </aside>
-        <section className="pane settings-pane" role="tabpanel">
+      <div className="settings-tabs" role="tablist" aria-label="Settings sections">
+        {TABS.map(([id, name]) => <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "on" : ""} onClick={() => setTab(id)}>{name}</button>)}
+      </div>
+      <div className="settings-body">
+        <section className={"pane settings-pane" + (tab === "skills" ? " wide" : "")} role="tabpanel">
           {tab === "brand" && <>
       <h2>Brand and channel</h2>
       <p className="muted">Your name, logo, colours and a short profile of the channel. Kept in the placeholders folder (git ignores it).</p>
@@ -140,68 +137,18 @@ export const Settings: React.FC<{ fail: (e: unknown) => void; run: (path: string
         {secret("HF_TOKEN")}
       </div>
 
+      <h2>ElevenLabs voices</h2>
+      <ElevenVoices run={run} busy={busy} fail={fail} hasKey={view.secrets.ELEVENLABS_API_KEY.set} />
+
       <h2>Voice engines</h2>
       <p className="muted">Each engine runs in its own Python. “Install and download” adds the packages it needs there (PyTorch is a large download) and then fetches the model files. You can watch it in the bar at the top and in Activity.</p>
       <VoiceEngines run={run} busy={busy} fail={fail} />
 
           </>}
           {tab === "skills" && <>
-      <h2>AI skills</h2>
-      <p className="muted">Notes the AI reads at each step. Which ones were sent is written in Activity. The script rules that can be measured (length, hook, one request, loop) are also checked by the app itself.</p>
-      <div className="card">
-        {choose("SKILL_DETAIL", "How much of each skill to send", [["auto", "Automatic: whole online, fitted for Ollama"], ["full", "Always the whole skill"], ["essentials", "Essentials only (fastest)"]], "More text means better guidance but slower replies, mostly on a local model.")}
-        {skills.map((k) => (
-          <div className="skill" key={k.name}>
-            <label className="check grow">
-              <input type="checkbox" checked={k.on} onChange={(e) => {
-                const off = skills.filter((x) => (x.name === k.name ? !e.target.checked : !x.on)).map((x) => x.name);
-                save({ SKILLS_OFF: off.join(",") || null });
-              }} />
-              <span><b>{k.name}</b> <span className="muted">{k.private ? "yours · " : ""}{k.stages.length ? "used for " + k.stages.join(", ") : "no steps listed, so never used"}{k.shortened ? " · essentials only on some steps" : ""}{k.tooBig ? " · left out of some steps: no room" : ""} · {k.description}</span></span>
-            </label>
-            {k.private && <button aria-label={`Edit skill ${k.name}`} onClick={async () => {
-              try { const s = await api<{ name: string; description: string; body: string; stages: string[] }>(`/skills/${encodeURIComponent(k.name)}`); setMine(s); setEditing(s.name); } catch (e) { fail(e); }
-            }}>Edit</button>}
-            {k.private && <button className="icononly" aria-label={`Delete skill ${k.name}`} onClick={async () => {
-              if (!window.confirm(`Delete your skill “${k.name}”?`)) return;
-              try { await api(`/skills/${encodeURIComponent(k.name)}`, undefined, "DELETE"); check(); } catch (e) { fail(e); }
-            }}><Icon name="trash" /></button>}
-          </div>
-        ))}
-        <details open={!!editing}>
-          <summary>{editing ? `Editing “${editing}”` : "Add a skill"}</summary>
-          <label>Upload a SKILL.md or any .md file<input type="file" accept=".md,.txt" disabled={!!editing} onChange={async (e) => {
-            const f = e.target.files?.[0];
-            if (!f) return;
-            const body = await f.text();
-            const head = (key: string) => body.match(new RegExp(`^${key}:\\s*(.+)$`, "m"))?.[1].trim() ?? "";
-            setMine({ ...mine, body, name: head("name") || f.name.replace(/\.\w+$/, ""), description: head("description").slice(0, 300) });
-          }} /></label>
-          <label>Name<input value={mine.name} disabled={!!editing} onChange={(e) => setMine({ ...mine, name: e.target.value })} /></label>
-          <label>What it teaches<input value={mine.description} onChange={(e) => setMine({ ...mine, description: e.target.value })} /></label>
-          <label>Instructions<textarea rows={6} value={mine.body} onChange={(e) => setMine({ ...mine, body: e.target.value })} /></label>
-          <fieldset><legend>Use it when the AI is doing</legend>
-            <div className="row">{STAGES.map((s) => <label className="check" key={s}><input type="checkbox" checked={mine.stages.includes(s)} onChange={(e) => setMine({ ...mine, stages: e.target.checked ? [...mine.stages, s] : mine.stages.filter((x) => x !== s) })} /> {s}</label>)}</div>
-          </fieldset>
-          <button className="primary" disabled={!mine.name || !mine.body || !mine.stages.length} onClick={async () => {
-            try { await api("/skills", mine); setMine({ name: "", description: "", body: "", stages: [] }); setEditing(""); check(); setNote(editing ? "Skill saved" : "Skill added"); } catch (e) { fail(e); }
-          }}>{editing ? "Save changes" : "Add skill"}</button>
-          {editing && <button onClick={() => { setEditing(""); setMine({ name: "", description: "", body: "", stages: [] }); }}>Cancel</button>}
-          <p className="muted">Saved in placeholders/skills/, which git ignores.</p>
-        </details>
-      </div>
-
-      <h3>Example skills for your channel</h3>
-      <p className="muted">One detailed example for each part of the pipeline. Fill in the channel profile above, then create your own copies: the placeholders are replaced with your channel name, niche, audience, tone and rules. Existing files are never overwritten unless you say so.</p>
-      <div className="card">
-        {examples.map((x) => (
-          <div className="skill" key={x.name}><span className="grow"><b>{x.name}</b> <span className="muted">{x.installed ? "yours · " : ""}used for {x.stages.join(", ")} · {x.description}</span></span>
-            <button onClick={async () => { try { await api("/skills/examples", { names: [x.name], overwrite: x.installed && window.confirm(`Replace your “${x.name}” with a fresh copy?`) }); check(); } catch (e) { fail(e); } }}>{x.installed ? "Reset" : "Create"}</button></div>
-        ))}
-        <div className="row">
-          <button className="primary" onClick={async () => { try { const r = await api<{ installed: string[]; skipped: string[] }>("/skills/examples", {}); check(); setNote(`${r.installed.length} created, ${r.skipped.length} kept as they were`); } catch (e) { fail(e); } }}>Create my skills from examples</button>
-        </div>
-      </div>
+      <SkillsPanel skills={skills} examples={examples} reload={check} fail={fail} setNote={setNote}
+        detail={choose("SKILL_DETAIL", "How much of each skill to send", [["auto", "Automatic: whole online, fitted for Ollama"], ["full", "Always the whole skill"], ["essentials", "Essentials only (fastest)"]], "More text means better guidance but slower replies, mostly on a local model.")}
+        toggle={(name, on) => save({ SKILLS_OFF: skills.filter((x) => (x.name === name ? !on : !x.on)).map((x) => x.name).join(",") || null })} />
 
           </>}
           {tab === "system" && <>

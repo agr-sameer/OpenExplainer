@@ -81,11 +81,18 @@ def _eleven(job, report=lambda *a: None):
     import requests
     key = _eleven_key()
     if job.get("list"):
-        r = requests.get(ELEVEN_URL + "/voices", headers={"xi-api-key": key}, timeout=30)
-        if not r.ok:
-            raise _eleven_error(r)
-        rows = [{"id": v["voice_id"], "label": f'{v["name"]} ({(v.get("labels") or {}).get("gender", "")})'.replace(" ()", "")}
-                for v in r.json().get("voices", [])]
+        rows, token = [], None
+        for _ in range(20):  # the v2 list pages through every voice in the account
+            r = requests.get(ELEVEN_URL.replace("/v1", "/v2") + "/voices", headers={"xi-api-key": key}, timeout=30,
+                             params={"page_size": 100, **({"next_page_token": token} if token else {})})
+            if not r.ok:
+                raise _eleven_error(r)
+            data = r.json()
+            rows += [{"id": v["voice_id"], "label": f'{v["name"]} ({(v.get("labels") or {}).get("gender", "")})'.replace(" ()", "")}
+                     for v in data.get("voices", [])]
+            token = data.get("next_page_token")
+            if not data.get("has_more") or not token:
+                break
         Path(job["list"]).write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
         return
     voice = job.get("voice") or ELEVEN_VOICES[0][0]
@@ -104,6 +111,39 @@ def _eleven(job, report=lambda *a: None):
                 raise _eleven_error(r)
             Path(it["out"]).write_bytes(r.content)
         logs.live(f"{n} of {len(job['items'])} lines ready")
+
+
+def eleven_mine():
+    f = DATA / "voices-elevenlabs-added.json"
+    try:
+        return json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+    except ValueError:
+        return []
+
+
+def eleven_add(voice_id, name=""):
+    """Add an ElevenLabs voice by its ID (from your account or a library voice you have added there)."""
+    import requests
+    vid = str(voice_id or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9]{10,40}", vid):
+        raise logs.Problem("That is not a voice ID.", "Copy the ID from ElevenLabs: Voices, the voice's menu, Copy voice ID.")
+    r = requests.get(f"{ELEVEN_URL}/voices/{vid}", headers={"xi-api-key": _eleven_key()}, timeout=30)
+    if r.status_code in (400, 404):
+        raise logs.Problem("ElevenLabs does not know that voice for your account.",
+                           "Open the voice in ElevenLabs and press Add to My Voices first, then copy its ID.")
+    if not r.ok:
+        raise _eleven_error(r)
+    found = r.json().get("name") or ""
+    label = " ".join(str(name or found or vid).split())[:60]
+    rows = [v for v in eleven_mine() if v["id"] != vid] + [{"id": vid, "label": label}]
+    (DATA / "voices-elevenlabs-added.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+    return catalogue()
+
+
+def eleven_remove(voice_id):
+    rows = [v for v in eleven_mine() if v["id"] != voice_id]
+    (DATA / "voices-elevenlabs-added.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+    return catalogue()
 
 
 def python_for(engine):
@@ -147,6 +187,9 @@ def catalogue():
         f = DATA / f"voices-{engine}.json"
         if f.exists():
             lists[engine] = [{**v, "group": "From your install"} for v in json.loads(f.read_text(encoding="utf-8"))]
+    if engine_added := eleven_mine():  # voices you added by ID come first
+        lists["elevenlabs"] = [{**v, "group": "Added by ID"} for v in engine_added] + [
+            v for v in lists["elevenlabs"] if v["id"] not in {a["id"] for a in engine_added}]
     saved = [{"id": f"my:{v['id']}", "label": v["name"], "group": "My voices"} for v in mine()]
     for engine, spec in ENGINES.items():
         if spec["clone"]:
