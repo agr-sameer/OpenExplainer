@@ -312,3 +312,8 @@ h1{font-weight:500}
 .rail-item:disabled{opacity:.5}
 @media(max-width:800px){.skill-edit{grid-template-columns:1fr}.skill-edit .rail{position:static;max-height:240px}}
 .skill-edit .rail-item{flex:none;height:auto;min-height:44px}.skill-edit .rail-list{min-height:0}
+.settings-tabs{flex:none}
+.settings-body{flex:1;min-height:0;overflow:auto;padding-bottom:24px}
+.settings-body .settings-pane{overflow:visible;padding:4px 0 0}
+.skill-edit .rail{position:static;max-height:none}
+.skill-edit .rail-list{max-height:calc(100vh - 380px);min-height:120px}
