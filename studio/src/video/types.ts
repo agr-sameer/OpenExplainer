@@ -20,7 +20,7 @@ export const stageOf = (p: { format?: string }) => {
 };
 export type Word = { text: string; start: number; end: number };
 /* how a graphic is placed and animated, on top of its own content */
-export type LayerStyle = { align?: "left" | "center" | "right"; x?: number; y?: number; scale?: number; rotate?: number; opacity?: number; speed?: number; enter?: string; exit?: string; colors?: Record<string, string> };
+export type LayerStyle = { align?: "left" | "center" | "right"; x?: number; y?: number; scale?: number; rotate?: number; opacity?: number; speed?: number; enter?: string; exit?: string; colors?: Record<string, string>; glow?: number; glowColor?: string; blur?: number; brightness?: number; contrast?: number; saturate?: number; hue?: number; shadow?: number };
 export type Overlay = { id: string; type: string; at: number; dur: number; props: Record<string, any>; mine?: boolean; style?: LayerStyle; sound?: string; kf?: Keyframes };
 export type Shot = {
   id?: string; kind: "video" | "image"; src: string; at: number; dur: number; offset?: number; duration?: number; move?: string;

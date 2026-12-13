@@ -2,7 +2,7 @@
 The model proposes; code validates against the catalogue and the sources, and falls back to rules."""
 import json, re
 from pathlib import Path
-from . import catalog, config, facts, llm, logs, sfxkit, skills, text
+from . import catalog, config, facts, llm, logs, motionspec, sfxkit, skills, text
 
 PROMPT = Path(__file__).parent / "prompts" / "director.md"
 TRANSITIONS = {"cut", "fade", "wipe", "zoom", "slide", "zoomIn", "slideLeft", "slideUp", "slideDown", "flash", "blur", "spin", "glitch"}
@@ -167,6 +167,8 @@ def validate(raw, beats, sources):
         backdrop = next((x for x in picked if x["type"] in catalog.BACKDROPS), None)
         if not backdrop and wanted in catalog.BACKDROPS:
             backdrop = {"type": wanted, "at_word": "", "props": {}}
+        if backdrop and backdrop["type"] == "ambient" and not backdrop["props"].get("spec"):  # a mood needs a scene, pick the one that fits the words
+            backdrop["props"] = catalog.clean("ambient", {"preset": motionspec.guess(b.get("show", "")) or "dust"}) or {}
         by = "ai"
         if not visuals:
             by = "rules"

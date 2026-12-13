@@ -7,7 +7,7 @@ import { ChartEditor, CHARTS } from "../screens/ChartEditor";
 import { Items } from "../screens/fields";
 import { pages } from "../video/captions";
 import { ENTER_NAMES, EXIT_NAMES, FILTERS, TRANSITIONS } from "../video/effects";
-import { OVERLAYS } from "../video/overlays";
+import { BACKDROPS, OVERLAYS } from "../video/overlays";
 import { LayerStyle, Overlay, Scene, Sfx, Shot } from "../video/types";
 import { Sel, SoundLib, duplicate, limit, move, overwrite, q, remove, resound, sceneIndex, setSceneLength, shotId, split, starts, trim } from "./model";
 import { kindName } from "./Timeline";
@@ -47,7 +47,7 @@ export const AskAI: React.FC<Props & { scene: string; overlay?: string }> = ({ p
         const s = p.scenes.find((x) => x.id === scene);
         if (!s) return;
         const gone = new Set(s.overlays.filter((o) => r.replace.includes(o.id)).map((o) => o.id));
-        const behind = (o: Overlay) => o.type === "tunnel3d" || o.type === "particles3d";
+        const behind = (o: Overlay) => BACKDROPS.has(o.type);
         s.overlays = [...r.overlays.filter(behind), ...s.overlays.filter((o) => !gone.has(o.id)), ...r.overlays.filter((o: Overlay) => !behind(o))];
         s.sfx = (s.sfx ?? []).filter((x) => !gone.has(x.link ?? ""));
         r.overlays.forEach((o: Overlay) => resound(s, o, lib));
@@ -175,6 +175,40 @@ const AlignPanel: React.FC<{ id: string; style: LayerStyle; set: (p: LayerStyle)
   );
 };
 
+
+const Redesign: React.FC<Props & { value: any; onSpec: (r: any) => void }> = ({ project, fail, value, onSpec }) => {
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  const go = async () => {
+    setBusy(true); setNote("The AI is designing it…");
+    try {
+      const r = await follow(await api(`/projects/${project.id}/graphic`, { prompt: text, current: value?.spec }), () => {});
+      if (r) { onSpec(r); setNote(r.by === "ai" ? "Changed. Ctrl+Z undoes it." : "The AI was not reachable, so the nearest ready-made scene was used."); setText(""); } else setNote("");
+    } catch (e) { setNote(""); fail(e); }
+    setBusy(false);
+  };
+  return (
+    <div className="describe">
+      <textarea aria-label="Change this graphic with AI" rows={2} value={text} placeholder="e.g. slower, more snow, add a moon, make it blue" onChange={(e) => setText(e.target.value)} />
+      <div className="row"><button disabled={busy || !text.trim()} onClick={go}>Redesign with AI</button><span className="muted">{note}</span></div>
+    </div>
+  );
+};
+
+const JsonField: React.FC<{ label: string; value: any; onChange: (v: any) => void }> = ({ label, value, onChange }) => {
+  const [text, setText] = React.useState(() => JSON.stringify(value ?? {}, null, 1));
+  const [err, setErr] = React.useState("");
+  React.useEffect(() => { setText(JSON.stringify(value ?? {}, null, 1)); }, [JSON.stringify(value)]);
+  return (
+    <label>{label} (scene data)
+      <textarea rows={10} spellCheck={false} style={{ fontFamily: "var(--mono, monospace)" }} value={text}
+        onChange={(e) => { setText(e.target.value); try { onChange(JSON.parse(e.target.value)); setErr(""); } catch (x) { setErr("Not valid yet, the last good version is still used"); } }} />
+      {err && <span className="muted">{err}</span>}
+    </label>
+  );
+};
+
 const Graphic: React.FC<Props & { i: number }> = (props) => {
   const { project, update, sel, select, lib, i } = props;
   const s = project.scenes[i];
@@ -195,9 +229,17 @@ const Graphic: React.FC<Props & { i: number }> = (props) => {
       <Section title="Content">
         {CHARTS.includes(o.type)
           ? <ChartEditor overlay={o} project={project} edit={(fn) => edit(fn)} />
-          : Object.entries(OVERLAYS[o.type]?.fields ?? {}).map(([k, kind]) => kind === "items"
-            ? <Items key={o.id + k} value={o.props.items ?? []} onChange={(v) => edit((x) => { x.props.items = v; })} />
-            : <label key={k}>{k}<input type={kind === "number" ? "number" : "text"} value={o.props[k] ?? ""} onChange={(e) => edit((x) => { x.props[k] = kind === "number" && e.target.value !== "" ? +e.target.value : e.target.value; })} /></label>)}
+          : Object.entries(OVERLAYS[o.type]?.fields ?? {}).map(([k, kind]) => {
+            const set = (v: any) => edit((x) => { x.props[k] = v; });
+            if (kind === "items") return <Items key={o.id + k} value={o.props.items ?? []} onChange={(v) => edit((x) => { x.props.items = v; })} />;
+            if (kind === "choice") return <label key={k}>{k}<select value={o.props[k] ?? ""} onChange={(e) => set(e.target.value)}>{(OVERLAYS[o.type].options?.[k] ?? []).map((c) => <option key={c} value={c}>{c}</option>)}</select></label>;
+            if (kind === "long") return <label key={k}>{k}<textarea rows={8} spellCheck={false} style={{ fontFamily: "var(--mono, monospace)" }} value={o.props[k] ?? ""} onChange={(e) => set(e.target.value)} /></label>;
+            if (kind === "json") return <JsonField key={o.id + k} label={k} value={o.props[k]} onChange={set} />;
+            return <label key={k}>{k}<input type={kind === "number" ? "number" : "text"} value={o.props[k] ?? ""} onChange={(e) => set(kind === "number" && e.target.value !== "" ? +e.target.value : e.target.value)} /></label>;
+          })}
+        {o.type === "picture" && <label>Your picture<input type="file" accept=".png,.jpg,.jpeg,.webp,.gif" onChange={async (e) => { const r = await props.upload(e.target.files?.[0], "image"); if (r?.kind === "image") edit((x) => { x.props.src = r.src; }); }} /></label>}
+        {(o.type === "motion" || o.type === "ambient") && <Redesign {...props} value={o.props} onSpec={(r) => edit((x) => { x.props.spec = r.spec; x.props.preset = r.spec.preset ?? x.props.preset; if (x.type === "motion") { if (r.title) x.props.title = r.title; if (r.caption) x.props.caption = r.caption; } })} />}
+        {OVERLAYS[o.type]?.hint && <p className="muted">{OVERLAYS[o.type].hint}</p>}
         <p className="muted">Check any number you type here against a source.</p>
       </Section>
       <Section title="Timing"><Timing {...props} at={o.at} dur={o.dur} /></Section>
@@ -228,6 +270,17 @@ const Graphic: React.FC<Props & { i: number }> = (props) => {
           </select></label>
         </div>
         <Slider label="Animation speed" value={st.speed ?? 1} min={0.25} max={3} step={0.05} reset={1} onChange={(speed) => style({ speed })} />
+      </Section>
+      <Section title="Effects" open={false}>
+        <Slider label="Glow" value={st.glow ?? 0} min={0} max={80} step={1} reset={0} onChange={(glow) => style({ glow })} />
+        <label>Glow colour<input type="color" value={st.glowColor ?? project.brand.accent ?? "#ffffff"} onChange={(e) => style({ glowColor: e.target.value })} /></label>
+        <Slider label="Blur" value={st.blur ?? 0} min={0} max={40} step={0.5} reset={0} onChange={(blur) => style({ blur })} />
+        <Slider label="Shadow" value={st.shadow ?? 0} min={0} max={60} step={1} reset={0} onChange={(shadow) => style({ shadow })} />
+        <Slider label="Brightness" value={st.brightness ?? 1} min={0.2} max={2.5} step={0.05} reset={1} onChange={(brightness) => style({ brightness })} />
+        <Slider label="Contrast" value={st.contrast ?? 1} min={0.3} max={2.5} step={0.05} reset={1} onChange={(contrast) => style({ contrast })} />
+        <Slider label="Colour strength" value={st.saturate ?? 1} min={0} max={3} step={0.05} reset={1} onChange={(saturate) => style({ saturate })} />
+        <Slider label="Hue shift" value={st.hue ?? 0} min={-180} max={180} step={1} reset={0} unit="°" onChange={(hue) => style({ hue })} />
+        <button onClick={() => style({ glow: 0, blur: 0, shadow: 0, brightness: 1, contrast: 1, saturate: 1, hue: 0 })}>Clear effects</button>
       </Section>
       <Section title="Colours (this graphic only)" open={false}>
         <div className="row">

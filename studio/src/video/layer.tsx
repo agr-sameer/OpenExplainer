@@ -40,12 +40,19 @@ export const Layer: React.FC<{ o: Overlay; project: Project; mediaBase: string; 
   const now = f / 30, kf = o.kf;
   const kx = valueAt(kf?.x, now, s.x ?? 0), ky = valueAt(kf?.y, now, s.y ?? 0), ks = valueAt(kf?.scale, now, s.scale ?? 1);
   const kr = valueAt(kf?.rotate, now, s.rotate ?? 0), ko = valueAt(kf?.opacity, now, s.opacity ?? 1);
+  const look = [
+    s.glow ? `drop-shadow(0 0 ${s.glow}px ${s.glowColor || project.brand.highlight || "#F4B63F"}) drop-shadow(0 0 ${s.glow * 2.2}px ${s.glowColor || project.brand.highlight || "#F4B63F"})` : "",
+    s.shadow ? `drop-shadow(0 ${s.shadow * 0.4}px ${s.shadow}px rgba(0,0,0,0.6))` : "",
+    s.blur ? `blur(${s.blur}px)` : "",
+    s.brightness !== undefined && s.brightness !== 1 ? `brightness(${s.brightness})` : "", s.contrast !== undefined && s.contrast !== 1 ? `contrast(${s.contrast})` : "",
+    s.saturate !== undefined && s.saturate !== 1 ? `saturate(${s.saturate})` : "", s.hue ? `hue-rotate(${s.hue}deg)` : "",
+  ].filter(Boolean).join(" ");
   const own = s.colors && Object.keys(s.colors).length ? { ...project, brand: { ...project.brand, ...s.colors } } : project;
   const body = <def.C o={o} project={own} mediaBase={mediaBase} frames={Math.round(frames * speed)} />;
   return (
     <div data-layer={o.id} style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: `${ORIGIN.x}px ${ORIGIN.y}px`,
       transform: `translate(${kx}px, ${ky}px) scale(${ks}) rotate(${kr}deg) ${a.t} ${b.t}`,
-      opacity: ko * a.o * b.o, clipPath: a.clip, filter: (a.blur || b.blur) ? `blur(${(a.blur ?? 0) + (b.blur ?? 0)}px)` : undefined }}>
+      opacity: ko * a.o * b.o, clipPath: a.clip, filter: [look, (a.blur || b.blur) ? `blur(${(a.blur ?? 0) + (b.blur ?? 0)}px)` : ""].filter(Boolean).join(" ") || undefined }}>
       <AlignCtx.Provider value={s.align}>
         {speed === 1 ? body : <Freeze frame={Math.floor(f * speed)}>{body}</Freeze>}
       </AlignCtx.Provider>

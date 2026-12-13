@@ -1,8 +1,17 @@
 import React from "react";
-import { CHART_TYPES, rows, suggestChart } from "../video/chart";
+import { CHART_TYPES, EXTRA, rows, suggestChart } from "../video/chart";
 import type { Overlay, Project } from "../video/types";
 import { Items } from "./fields";
 
+const HELP: Record<string, string> = {
+  gauge: "First row is the value. Add a second row named max to set the top of the scale (otherwise 100).",
+  funnel: "One row per stage, widest first. The percentage on each stage is worked out from the one before.",
+  radar: "3 to 8 rows, one per axis. Values are drawn relative to the biggest.",
+  scatter: "Value is the height, x is the position left to right, size is the bubble size.",
+  waterfall: "Each row is a change, positive or negative. The bars add up as they go.",
+  treemap: "Each row is a share of the whole; bigger values get bigger boxes.",
+  candles: "Value is the close. Fill open, high and low for each day.",
+};
 export const CHARTS = ["chart", "lineChart", "barChart", "donut"];
 
 /* turn any older chart layer into the editable one without losing its data */
@@ -39,7 +48,8 @@ export const ChartEditor: React.FC<{ overlay: Overlay; project: Project; edit: (
           </span>
         </label>
       </div>
-      <Items colours={["primary", "highlight", "accent", "peri", "muted"].map((k) => String(view.props.color || (project.brand as any)[k]))} value={view.props.items ?? []} onChange={(items) => change({ items })} />
+      {HELP[String(view.props.chartType)] && <p className="muted">{HELP[String(view.props.chartType)]}</p>}
+      <Items extra={EXTRA[String(view.props.chartType)]} colours={["primary", "highlight", "accent", "peri", "muted"].map((k) => String(view.props.color || (project.brand as any)[k]))} value={view.props.items ?? []} onChange={(items) => change({ items })} />
     </div>
   );
 };

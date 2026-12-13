@@ -1,0 +1,634 @@
+{
+ "snow": {
+  "label": "Snowfall",
+  "about": "soft snow drifting down: winter, cold, calm, silence, December",
+  "keywords": [
+   "snow",
+   "winter",
+   "blizzard",
+   "frost",
+   "cold",
+   "christmas",
+   "ice age"
+  ]
+ },
+ "rain": {
+  "label": "Rain",
+  "about": "heavy rain streaks: storms, sadness, monsoon, gloom, clean-up",
+  "keywords": [
+   "rain",
+   "monsoon",
+   "storm",
+   "drizzle",
+   "flood",
+   "wet"
+  ]
+ },
+ "stars": {
+  "label": "Starfield",
+  "about": "twinkling stars and a shooting star: night, space, wonder, dreams, the universe",
+  "keywords": [
+   "star",
+   "night sky",
+   "universe",
+   "cosmos",
+   "space",
+   "constellation",
+   "dream"
+  ]
+ },
+ "embers": {
+  "label": "Embers",
+  "about": "rising sparks: fire, anger, destruction, burnout, forge, passion",
+  "keywords": [
+   "fire",
+   "ember",
+   "burn",
+   "spark",
+   "flame",
+   "war",
+   "forge",
+   "ash"
+  ]
+ },
+ "bubbles": {
+  "label": "Bubbles",
+  "about": "rising bubbles: ocean, water, fizz, bubble (economic), calm",
+  "keywords": [
+   "bubble",
+   "ocean",
+   "underwater",
+   "sea",
+   "soda",
+   "fizz",
+   "dive"
+  ]
+ },
+ "confetti": {
+  "label": "Confetti",
+  "about": "falling confetti: celebration, win, launch, milestone, success",
+  "keywords": [
+   "confetti",
+   "celebrate",
+   "party",
+   "win",
+   "success",
+   "launch",
+   "milestone",
+   "birthday"
+  ]
+ },
+ "fireflies": {
+  "label": "Fireflies",
+  "about": "slow glowing lights: magic, forest night, hope, memory, wonder",
+  "keywords": [
+   "firefly",
+   "fireflies",
+   "magic",
+   "forest",
+   "glow",
+   "hope"
+  ]
+ },
+ "dust": {
+  "label": "Dust motes",
+  "about": "floating dust in light: old places, history, memory, silence, attic",
+  "keywords": [
+   "dust",
+   "history",
+   "memory",
+   "old",
+   "ancient",
+   "abandoned"
+  ]
+ },
+ "leaves": {
+  "label": "Falling leaves",
+  "about": "autumn leaves: autumn, change, ageing, nature, decline",
+  "keywords": [
+   "leaf",
+   "leaves",
+   "autumn",
+   "fall",
+   "forest",
+   "nature",
+   "tree"
+  ]
+ },
+ "sparkle": {
+  "label": "Sparkles",
+  "about": "twinkling sparkles: luxury, magic, shine, new, clean, special",
+  "keywords": [
+   "sparkle",
+   "shine",
+   "glitter",
+   "luxury",
+   "jewel",
+   "diamond",
+   "clean"
+  ]
+ },
+ "blackhole": {
+  "label": "Black hole",
+  "about": "black hole with glowing accretion disk and lensed light: gravity, space-time, singularity, end of everything, points of no return",
+  "keywords": [
+   "black hole",
+   "singularity",
+   "event horizon",
+   "accretion",
+   "gravity",
+   "spacetime",
+   "quasar"
+  ]
+ },
+ "solar": {
+  "label": "Solar system",
+  "about": "sun with planets orbiting: orbits, planets, astronomy, the sun, years and seasons",
+  "keywords": [
+   "solar system",
+   "planet",
+   "orbit",
+   "sun",
+   "mercury",
+   "venus",
+   "mars",
+   "jupiter",
+   "saturn",
+   "astronomy"
+  ]
+ },
+ "atom": {
+  "label": "Atom",
+  "about": "nucleus with electrons orbiting: chemistry, physics, matter, energy, tiny things",
+  "keywords": [
+   "atom",
+   "electron",
+   "nucleus",
+   "proton",
+   "molecule",
+   "quantum",
+   "chemistry",
+   "physics",
+   "particle"
+  ]
+ },
+ "galaxy": {
+  "label": "Galaxy",
+  "about": "slowly turning spiral galaxy: Milky Way, scale of the universe, billions of stars",
+  "keywords": [
+   "galaxy",
+   "milky way",
+   "andromeda",
+   "spiral",
+   "billions of stars",
+   "dark matter"
+  ]
+ },
+ "waves": {
+  "label": "Waves",
+  "about": "layered flowing waves: sound, water, signals, oscillation, calm, markets",
+  "keywords": [
+   "wave",
+   "sound",
+   "frequency",
+   "signal",
+   "ocean",
+   "tide",
+   "radio",
+   "vibration"
+  ]
+ },
+ "neural": {
+  "label": "Neural network",
+  "about": "layers of nodes with signals passing: AI, machine learning, brain, networks, data flow",
+  "keywords": [
+   "neural",
+   "ai",
+   "machine learning",
+   "brain",
+   "neuron",
+   "network",
+   "deep learning",
+   "model",
+   "llm"
+  ]
+ },
+ "matrix": {
+  "label": "Code rain",
+  "about": "falling characters: hacking, cyber, code, data, simulation, digital world",
+  "keywords": [
+   "matrix",
+   "hack",
+   "cyber",
+   "code",
+   "binary",
+   "digital",
+   "data breach",
+   "malware"
+  ]
+ },
+ "radar": {
+  "label": "Radar",
+  "about": "sweeping radar with blips: detection, tracking, search, surveillance, scanning",
+  "keywords": [
+   "radar",
+   "scan",
+   "detect",
+   "sonar",
+   "tracking",
+   "search",
+   "surveillance"
+  ]
+ },
+ "pulse": {
+  "label": "Pulse rings",
+  "about": "expanding rings from a centre: signal, broadcast, impact, earthquake, spread, viral",
+  "keywords": [
+   "pulse",
+   "ripple",
+   "signal",
+   "broadcast",
+   "shockwave",
+   "earthquake",
+   "viral",
+   "spread",
+   "impact"
+  ]
+ },
+ "lightning": {
+  "label": "Lightning",
+  "about": "storm flashes and bolts: electricity, sudden shock, power, thunder, crisis",
+  "keywords": [
+   "lightning",
+   "thunder",
+   "electric",
+   "shock",
+   "bolt",
+   "power surge",
+   "voltage"
+  ]
+ },
+ "dna": {
+  "label": "DNA helix",
+  "about": "rotating double helix: biology, genes, life, medicine, evolution",
+  "keywords": [
+   "dna",
+   "gene",
+   "genetic",
+   "helix",
+   "biology",
+   "evolution",
+   "cell",
+   "medicine",
+   "virus"
+  ]
+ },
+ "fireworks": {
+  "label": "Fireworks",
+  "about": "bursts of light: celebration, big win, festival, new year, Diwali, launch",
+  "keywords": [
+   "firework",
+   "diwali",
+   "new year",
+   "festival",
+   "celebration",
+   "burst"
+  ]
+ },
+ "aurora": {
+  "label": "Aurora",
+  "about": "soft green and violet northern lights: polar, wonder, calm, atmosphere, magnetosphere",
+  "keywords": [
+   "aurora",
+   "northern lights",
+   "polar",
+   "magnetic",
+   "atmosphere",
+   "arctic"
+  ]
+ },
+ "retrogrid": {
+  "label": "Retro grid",
+  "about": "neon perspective grid rushing toward the horizon: tech, synthwave, speed, future, internet, digital",
+  "keywords": [
+   "grid",
+   "retro",
+   "synthwave",
+   "cyberspace",
+   "future",
+   "internet",
+   "speed",
+   "80s"
+  ]
+ },
+ "heartbeat": {
+  "label": "Heartbeat line",
+  "about": "an ECG trace: health, life, pulse, fear, tension, survival, alive or flatline",
+  "keywords": [
+   "heart",
+   "ecg",
+   "heartbeat",
+   "health",
+   "medical",
+   "hospital",
+   "pulse",
+   "anxiety",
+   "alive"
+  ]
+ },
+ "rays": {
+  "label": "Sun rays",
+  "about": "rotating light rays from a centre: revelation, hope, idea, sunrise, divine, spotlight",
+  "keywords": [
+   "rays",
+   "sunrise",
+   "idea",
+   "light",
+   "dawn",
+   "revelation",
+   "spotlight",
+   "enlightenment"
+  ]
+ },
+ "spectrum": {
+  "label": "Light spectrum",
+  "about": "ultraviolet, visible and infrared light as waves: colour, eyes, vision, radiation, wavelengths",
+  "keywords": [
+   "uv",
+   "ultraviolet",
+   "infrared",
+   "spectrum",
+   "wavelength",
+   "visible light",
+   "radiation",
+   "x-ray",
+   "microwave",
+   "electromagnetic",
+   "colour vision",
+   "color vision",
+   "invisible",
+   "uv rays",
+   "x-rays",
+   "see uv",
+   "cannot see",
+   "can't see"
+  ]
+ },
+ "rainbow": {
+  "label": "Rainbow",
+  "about": "a rainbow forming in rain: light, colours, refraction, weather, hope",
+  "keywords": [
+   "rainbow",
+   "refraction",
+   "prism",
+   "colours of light",
+   "spectrum of colours"
+  ]
+ },
+ "skyblue": {
+  "label": "Sky and sunlight",
+  "about": "sunlight scattering in the air: why the sky is blue, sunsets, atmosphere, scattering",
+  "keywords": [
+   "sky",
+   "blue sky",
+   "sunset",
+   "scattering",
+   "atmosphere",
+   "sunlight",
+   "daylight"
+  ]
+ },
+ "bloodstream": {
+  "label": "Bloodstream",
+  "about": "cells flowing through a vessel: blood, circulation, body, immunity, health, medicine, vaccines, virus",
+  "keywords": [
+   "blood",
+   "cell",
+   "cells",
+   "bloodstream",
+   "circulation",
+   "immune",
+   "immunity",
+   "vaccine",
+   "virus",
+   "bacteria",
+   "health",
+   "medicine",
+   "disease",
+   "cancer"
+  ]
+ },
+ "molecule": {
+  "label": "Molecule",
+  "about": "atoms bonded together: water, chemistry, reactions, matter, materials",
+  "keywords": [
+   "molecule",
+   "chemistry",
+   "chemical",
+   "water",
+   "h2o",
+   "bond",
+   "reaction",
+   "compound",
+   "matter",
+   "element",
+   "acid"
+  ]
+ },
+ "storm": {
+  "label": "Storm",
+  "about": "rain with lightning: thunderstorm, weather, danger, crisis, tension",
+  "keywords": [
+   "storm",
+   "thunder",
+   "thunderstorm",
+   "hurricane",
+   "cyclone",
+   "monsoon",
+   "weather",
+   "crisis",
+   "danger"
+  ]
+ },
+ "clock": {
+  "label": "Clock",
+  "about": "a clock turning: time, history, ageing, deadline, schedule, productivity, patience",
+  "keywords": [
+   "clock",
+   "history",
+   "age",
+   "ageing",
+   "aging",
+   "deadline",
+   "decades",
+   "century",
+   "schedule",
+   "productivity",
+   "a long time",
+   "time passes"
+  ]
+ },
+ "focus": {
+  "label": "Focus",
+  "about": "rings closing in on one point: attention, mind, psychology, habit, concentration, goals",
+  "keywords": [
+   "focus",
+   "attention",
+   "concentration",
+   "mind",
+   "psychology",
+   "brain",
+   "habit",
+   "distraction",
+   "mindset",
+   "goal",
+   "memory",
+   "thinking",
+   "bias"
+  ]
+ },
+ "speed": {
+  "label": "Speed",
+  "about": "fast streaks: speed, racing, fitness, performance, travel, momentum, growth",
+  "keywords": [
+   "speed",
+   "fast",
+   "race",
+   "racing",
+   "running",
+   "sprint",
+   "velocity",
+   "momentum",
+   "sport",
+   "fitness",
+   "athlete",
+   "rocket",
+   "travel"
+  ]
+ },
+ "steam": {
+  "label": "Steam",
+  "about": "warm rising steam: food, cooking, tea, coffee, comfort, kitchen",
+  "keywords": [
+   "food",
+   "cook",
+   "cooking",
+   "recipe",
+   "tea",
+   "coffee",
+   "kitchen",
+   "steam",
+   "chef",
+   "spice",
+   "meal",
+   "taste"
+  ]
+ },
+ "hearts": {
+  "label": "Hearts",
+  "about": "a beating heart with rising hearts: love, relationships, care, family, friendship",
+  "keywords": [
+   "love",
+   "heart",
+   "relationship",
+   "romance",
+   "family",
+   "friend",
+   "friendship",
+   "care",
+   "kindness",
+   "marriage",
+   "dating",
+   "valentine"
+  ]
+ },
+ "breathe": {
+  "label": "Breathing",
+  "about": "a slow glowing circle that swells and settles: calm, meditation, sleep, wellbeing, peace",
+  "keywords": [
+   "calm",
+   "meditation",
+   "meditate",
+   "breathe",
+   "breathing",
+   "sleep",
+   "peace",
+   "relax",
+   "stress",
+   "anxiety",
+   "wellbeing",
+   "mindful",
+   "yoga",
+   "spiritual"
+  ]
+ },
+ "earth": {
+  "label": "Planet Earth",
+  "about": "a blue planet turning in space: world, climate, environment, geography, global",
+  "keywords": [
+   "earth",
+   "planet",
+   "global",
+   "climate",
+   "environment",
+   "globe",
+   "pollution",
+   "warming",
+   "nature",
+   "geography"
+  ]
+ },
+ "ocean": {
+  "label": "Ocean",
+  "about": "layered waves with bubbles below: sea, marine life, depth, diving, rivers",
+  "keywords": [
+   "ocean",
+   "sea",
+   "marine",
+   "fish",
+   "whale",
+   "shark",
+   "dive",
+   "diving",
+   "deep sea",
+   "underwater",
+   "river",
+   "coral",
+   "tsunami",
+   "flood"
+  ]
+ },
+ "equalizer": {
+  "label": "Equalizer",
+  "about": "bars dancing to sound: music, audio, podcast, songs, voice, rhythm, beat",
+  "keywords": [
+   "music",
+   "song",
+   "audio",
+   "sound",
+   "beat",
+   "rhythm",
+   "podcast",
+   "voice",
+   "singer",
+   "concert",
+   "melody",
+   "instrument",
+   "guitar",
+   "piano"
+  ]
+ },
+ "wind": {
+  "label": "Wind",
+  "about": "leaves and streaks blown sideways: wind, autumn, air, change, drifting, seasons",
+  "keywords": [
+   "wind",
+   "breeze",
+   "autumn",
+   "season",
+   "drift",
+   "tornado",
+   "leaves"
+  ]
+ }
+}

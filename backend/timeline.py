@@ -14,6 +14,7 @@ CARD_SOUND = {
     "lowerThird": ("tock", 0.1), "lesson": ("riser", 0.0), "cta": ("click", 0.45), "endCard": ("chime", 0.6),
     "lineChart": ("whoosh", 0.1), "barChart": ("whoosh", 0.1), "donut": ("whoosh", 0.1), "chart": ("whoosh", 0.1),
     "globe3d": ("whoosh_big", 0.1), "coins3d": ("whoosh", 0.1), "tunnel3d": ("whoosh_big", 0.1),
+    "motion": ("swell", 0.1), "code": ("click", 0.15), "diagram": ("whoosh", 0.1), "graph": ("whoosh", 0.1), "worldMap": ("whoosh", 0.1), "equation": ("land", 0.2), "picture": ("whoosh", 0.05),
 }
 COUNTS = {"counter", "moneyStack", "dotField", "hookStat", "coins3d"}  # numbers that tick up, then settle
 LISTS = {"flow", "list", "timeline", "compare", "lineChart", "barChart", "chart", "statGrid", "steps", "ranking"}

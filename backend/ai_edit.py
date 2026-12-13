@@ -12,7 +12,9 @@ Reply with JSON only:
 
 To change a graphic, put its id in "remove" and the new version in "add", keeping the props you were not asked to change.
 Leave graphics you were not asked about alone. "at" and "dur" are seconds inside the scene.
-"chart" needs "chartType" (bar, hbar, line, area, donut, pie, bar3d, number) and "items": [{"label","value","display"}].
+"chart" needs "chartType" (bar, hbar, line, area, donut, pie, bar3d, number, gauge, funnel, radar, scatter, waterfall, treemap, candles) and "items": [{"label","value","display"}].
+For any topic with no data use a picture of the idea: "motion" (preset such as blackhole, solar, atom, neural, galaxy, dna, snow, rain, fireworks, aurora, or your own "spec" with layers), "diagram", "worldMap", "graph", "equation", "code", or "ambient" as a quiet moving backdrop. If asked for something no preset matches (a falling-snow scene, a pulsing heart), build it as a "motion" with a "spec".
+"style" may also carry glow (0-80), glowColor, blur (0-40), shadow, brightness, contrast, saturate, hue (-180..180) numbers.
 "style": enter own|fade|rise|drop|slideLeft|slideRight|pop|wipe|blur|spin|zoomIn|bounce, exit cut|fade|sink|slideLeft|slideRight|shrink|blur|spin|zoomOut; optional "align": left|center|right for the text inside a graphic.
 "sound": a name from SOUNDS, "none", or "" for the default. "transition": cut, fade, wipe, zoom, zoomIn, slide, slideLeft, slideUp, slideDown, flash, blur, spin, glitch or null to keep.
 Graphics do not have to repeat what the footage shows: when asked, build an infographic from the facts (statGrid, steps, ranking, definition, versus, chart, timeline).

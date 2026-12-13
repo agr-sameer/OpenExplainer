@@ -2,7 +2,7 @@
 import { Icon } from "../icons";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { pages } from "../video/captions";
-import { OVERLAYS } from "../video/overlays";
+import { BACKDROPS, OVERLAYS } from "../video/overlays";
 import { Project, Tracks, totalFrames, FPS } from "../video/types";
 import { Kind, Sel, SoundLib, addGraphic, addSound, limit, move, shotId, snapPoints, snapTo, split, starts, timecode, trim, voiceLength } from "./model";
 import { useWave, Wave } from "./Wave";
@@ -33,7 +33,7 @@ function build(p: Project, lib: SoundLib | null, mediaBase: string, total: numbe
     const b = st[i];
     s.overlays.forEach((o) => {
       const words = o.props.text ?? o.props.value ?? o.props.title ?? o.props.word ?? o.props.name ?? o.props.kicker ?? "";
-      gfx.push({ sel: { kind: "gfx", scene: s.id, id: o.id }, start: b + o.at, dur: o.dur, label: OVERLAYS[o.type]?.label ?? o.type, sub: String(words), cls: /tunnel3d|particles3d/.test(o.type) ? "back" : "gfx", resize: true, movable: true });
+      gfx.push({ sel: { kind: "gfx", scene: s.id, id: o.id }, start: b + o.at, dur: o.dur, label: OVERLAYS[o.type]?.label ?? o.type, sub: String(words), cls: BACKDROPS.has(o.type) ? "back" : "gfx", resize: true, movable: true });
     });
     s.shots.forEach((x, k) => shots.push({ sel: { kind: "shot", scene: s.id, id: shotId(s, k) }, start: b + x.at, dur: x.dur, label: (x.kind === "image" ? "Still · " : "") + (x.credit || `Footage ${s.shots.indexOf(x) + 1}`), sub: x.kind === "video" ? `in ${((x.cutStart ?? 0) + (x.offset ?? 0)).toFixed(1)}s${x.speed && x.speed !== 1 ? ` · ${x.speed}×` : ""}` : "", cls: "shot", resize: true, movable: true }));
     if (s.voice) voice.push({ sel: { kind: "voice", scene: s.id, id: s.id }, start: b + s.voiceAt, dur: voiceLength(s), label: `Voice ${i + 1}`, cls: "voice", movable: true, wave: mediaBase + s.voice });

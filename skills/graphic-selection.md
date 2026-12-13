@@ -43,6 +43,13 @@ stages: director, ai-edit
 - burst: one accent on a milestone or win.
 - Do not put a backdrop behind a chart; it fights the data.
 
+## Any topic, not only money
+- motion: a moving picture of the idea when no card fits. Presets by genre: space (blackhole, solar, galaxy, earth, stars), light and physics (spectrum for UV and infrared, rainbow, skyblue, atom, waves), body and health (bloodstream, dna, heartbeat), chemistry (molecule), weather (storm, rain, snow, wind), sea (ocean, bubbles), mind (focus, neural, breathe), time and history (clock), sport (speed), food (steam, embers), love (hearts), music (equalizer), tech (matrix, radar, neural), celebration (fireworks, confetti). If none fits, compose layers in a "spec".
+- ambient: the same scenes as a quiet backdrop behind a line (snow, rain, fireflies, stars). Never behind a chart or code.
+- diagram: cycle (a loop), hub (one centre, many parts), layers (a stack). worldMap: places and routes. graph: a function curve ("1.07^x", "sin(x)"). equation: one formula that is the point.
+- code: a snippet being typed, changed (diff) or run (terminal), with the important lines highlighted.
+- chart types beyond bar and line: gauge (one value of a max), funnel (stages that shrink), radar (profile on 3 to 8 axes), scatter (x, y, size), waterfall (changes adding up), treemap (shares), candles (open, high, low, close).
+
 ## Placing it
 - "at_word" is the exact caption word where the idea is spoken.
 - Props are short: a label is 1 to 4 words, a kicker 1 to 3 words in capitals style.

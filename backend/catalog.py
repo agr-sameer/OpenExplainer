@@ -1,11 +1,12 @@
 import json
+from . import motionspec
 from .config import ROOT
 
 CATALOG = json.loads((ROOT / "studio" / "src" / "video" / "catalog.json").read_text(encoding="utf-8"))
 # everything the AI may choose; "auto" cards (welcome, title, end card...) are placed by the app
-DIRECTABLE = {k: v for k, v in CATALOG.items() if not v.get("auto")}
+DIRECTABLE = {k: v for k, v in CATALOG.items() if not v.get("auto") and not v.get("manual")}
 BACKDROPS = {k for k, v in DIRECTABLE.items() if v.get("backdrop")}
-CHART_TYPES = ("bar", "hbar", "line", "area", "donut", "pie", "bar3d", "number")
+CHART_TYPES = ("bar", "hbar", "line", "area", "donut", "pie", "bar3d", "number", "gauge", "funnel", "radar", "scatter", "waterfall", "treemap", "candles")
 ENTER = ("own", "fade", "rise", "drop", "slideLeft", "slideRight", "pop", "wipe", "blur", "spin", "zoomIn", "bounce")  # as in video/layer.tsx
 EXIT = ("cut", "fade", "sink", "slideLeft", "slideRight", "shrink", "blur", "spin", "zoomOut")
 
@@ -24,7 +25,7 @@ def style_of(v):
 
 
 def menu():
-    return "\n".join(f'- {k}: {v.get("when", v["label"])}. props: {json.dumps(v["props"])}' for k, v in DIRECTABLE.items())
+    return "\n".join(f'- {k}: {v.get("when", v["label"])}. props: {json.dumps(v["props"])}' + (f' ({v["hint"]})' if v.get("hint") else "") for k, v in DIRECTABLE.items())
 
 
 def clean(type_, props):
@@ -49,14 +50,27 @@ def clean(type_, props):
                 if not isinstance(it, dict) or not str(it.get("label", "")).strip():
                     continue
                 row = {"label": str(it["label"])[:40], "display": str(it.get("display", "") or "")[:40]}
+                for extra in spec.get("extras", []):
+                    try:
+                        row[extra] = float(str(it[extra]).replace(",", "")) if it.get(extra) not in (None, "") else None
+                    except (ValueError, TypeError):
+                        row[extra] = None
+                    if row[extra] is None:
+                        del row[extra]
                 try:
                     row["value"] = float(str(it.get("value", 0) or 0).replace(",", ""))
                 except ValueError:
                     row["value"] = 0
                 rows.append(row)
-            v = rows[:5]
+            v = rows[: spec.get("maxItems", 5)]
             if len(v) < spec.get("minItems", 1):
                 v = None
+        elif kind == "long":
+            v = "\n".join(line.rstrip()[:90] for line in str(v).replace("\r", "").split("\n")[:16]).strip("\n") if isinstance(v, str) else None
+        elif kind == "choice":
+            v = v if v in spec.get("options", {}).get(name, ()) else None
+        elif kind == "json":
+            v = motionspec.clean(v) or None
         else:
             v = str(v)[:90] if isinstance(v, (str, int, float)) and not isinstance(v, bool) else None
         if v not in (None, ""):
@@ -65,4 +79,13 @@ def clean(type_, props):
         out["chartType"] = "bar"
     if any(k not in out for k in spec.get("required", [])):
         return None
+    if type_ in ("motion", "ambient"):
+        scene = out.get("spec") or {}
+        if not scene.get("preset") and out.get("preset") in motionspec.PRESETS:
+            scene = {**scene, "preset": out["preset"]}
+        if not scene.get("preset") and not scene.get("layers"):
+            return None
+        out["spec"] = scene
+        out["preset"] = scene.get("preset") or out.get("preset") or ""
+        out.pop("preset") if not out["preset"] else None
     return out

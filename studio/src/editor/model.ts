@@ -1,5 +1,5 @@
 /* Every timeline edit, as plain functions on a project. The UI only calls these. */
-import { OVERLAYS } from "../video/overlays";
+import { BACKDROPS, OVERLAYS } from "../video/overlays";
 import { FPS, Overlay, Project, Scene, Sfx, Shot, frames } from "../video/types";
 
 export type Kind = "scene" | "gfx" | "shot" | "sfx" | "voice" | "music" | "captions";
@@ -241,7 +241,7 @@ export function addGraphic(p: Project, type: string, t: number, lib: SoundLib | 
   const s = p.scenes[i];
   const at = q(limit(t - starts(p)[i], 0, s.duration - 0.5));
   const o: Overlay = { id: uid(), type, mine: true, at, dur: q(Math.min(4, s.duration - at)), props: structuredClone(OVERLAYS[type].defaults) };
-  if (/3d$/.test(type) && /tunnel|particles/.test(type)) { s.overlays.unshift(o); o.at = 0; o.dur = s.duration; } // backdrops go behind
+  if (BACKDROPS.has(type)) { s.overlays.unshift(o); o.at = 0; o.dur = s.duration; } // backdrops go behind
   else s.overlays.push(o);
   resound(s, o, lib);
   return { kind: "gfx", scene: s.id, id: o.id };

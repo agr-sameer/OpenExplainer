@@ -2,21 +2,52 @@
 import { Icon } from "../icons";
 import React, { useEffect, useState } from "react";
 import type { Ctx } from "../App";
-import { api } from "../api";
+import { api, follow } from "../api";
 import { OVERLAYS } from "../video/overlays";
 import catalog from "../video/catalog.json";
 import { Candidate, Scene } from "../video/types";
 import { playSound } from "./Inspector";
-import { Sel, SoundLib, addGraphic, addSound, q, sceneIndex, shotId, starts, uid } from "./model";
+import { Sel, SoundLib, addGraphic, sceneAt, addSound, q, sceneIndex, shotId, starts, uid } from "./model";
 
 type Props = Ctx & { lib: SoundLib | null; sel: Sel; select: (s: Sel) => void; playhead: number; scene: number; upload: (f?: File, role?: string) => Promise<any> };
 
-export const Graphics: React.FC<Props> = ({ update, select, playhead, lib }) => {
+export const Graphics: React.FC<Props> = ({ project, update, select, playhead, lib, fail }) => {
   const [find, setFind] = useState("");
+  const [idea, setIdea] = useState("");
+  const [as, setAs] = useState<"motion" | "ambient">("motion");
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  const design = async () => {
+    setBusy(true); setNote("The AI is designing it…");
+    try {
+      const sc = project.scenes[sceneAt(project, playhead)];
+      const r = await follow(await api(`/projects/${project.id}/graphic`, { prompt: idea, context: (sc?.words ?? []).map((w) => w.text).join(" ") }), () => {});
+      if (!r) { setNote(""); setBusy(false); return; }
+      update((p) => {
+        const sel = addGraphic(p, as, playhead, lib);
+        if (!sel) return;
+        const o = p.scenes.find((x) => x.id === sel.scene)?.overlays.find((x) => x.id === sel.id);
+        if (o) { o.props = { ...o.props, spec: r.spec, preset: r.spec.preset ?? o.props.preset, ...(as === "motion" ? { title: r.title ?? "", caption: r.caption ?? "" } : {}) }; }
+        select(sel);
+      });
+      setNote(r.by === "ai" ? "Added. Edit it in the panel on the right." : "The AI was not reachable, so the nearest ready-made scene was added.");
+      setIdea("");
+    } catch (e) { setNote(""); fail(e); }
+    setBusy(false);
+  };
+
   const when = (k: string) => (catalog as any)[k]?.when ?? "automatic card";
   const list = Object.entries(OVERLAYS).filter(([k, v]) => `${v.label} ${when(k)}`.toLowerCase().includes(find.toLowerCase()));
   return (
     <>
+      <div className="describe">
+        <textarea aria-label="Describe a graphic" rows={3} value={idea} placeholder="Describe any graphic: snow falling over a village, a black hole bending light, neurons firing…" onChange={(e) => setIdea(e.target.value)} />
+        <div className="row">
+          <select aria-label="Use as" value={as} onChange={(e) => setAs(e.target.value as any)}><option value="motion">Full scene</option><option value="ambient">Backdrop behind other graphics</option></select>
+          <button disabled={busy || !idea.trim()} onClick={design}>Design with AI</button>
+        </div>
+        {note && <span className="muted">{note}</span>}
+      </div>
       <input aria-label="Search graphics" placeholder="Search graphics" value={find} onChange={(e) => setFind(e.target.value)} />
       <p className="muted">Drag onto the timeline, or press + to add at the playhead.</p>
       {list.map(([k, v]) => (

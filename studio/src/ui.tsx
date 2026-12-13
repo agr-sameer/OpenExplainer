@@ -13,7 +13,7 @@ export const StepHead: React.FC<{ title: string; text: React.ReactNode; children
 const NAMES: Record<string, string> = {
   script: "Writing the script", draft: "Making your draft", build: "Updating the video", render: "Exporting", topics: "Finding story ideas",
   trends: "Researching trends", footage: "Cutting a clip", refind: "Finding footage", preview: "Making a voice sample", design: "Designing voices",
-  voices: "Reading the voice list", refit: "Fitting footage to the new size", cutwords: "Cutting the voice", voicefx: "Cleaning the voice", recut: "Re-cutting the clip", "ai-edit": "AI is editing the scene", test: "Testing the AI connection",
+  voices: "Reading the voice list", refit: "Fitting footage to the new size", cutwords: "Cutting the voice", voicefx: "Cleaning the voice", recut: "Re-cutting the clip", "ai-edit": "AI is editing the scene", graphic: "AI is designing the graphic", test: "Testing the AI connection",
 };
 export const jobName = (kind: string) => NAMES[kind] ?? kind;
 

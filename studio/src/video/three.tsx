@@ -5,21 +5,20 @@ import { ThreeCanvas } from "@remotion/three";
 import { random, useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
 import { Center, Kicker, P } from "./common";
-import { EASE, SHADOW, col, countText, fit, tone, useCount } from "./theme";
+import { EASE, SHADOW, alpha, col, countText, fit, tone, useCount } from "./theme";
+import { parsePlaces, spherePoints } from "./geo";
 
 const CYCLE = ["primary", "highlight", "accent", "peri", "muted"];
 
-const Stage: React.FC<{ children: React.ReactNode; z?: number }> = ({ children, z = 12 }) => {
-  const { width, height } = useVideoConfig();
-  return (
-    <ThreeCanvas width={width} height={height} camera={{ position: [0, 0, z], fov: 45 }} style={{ position: "absolute", inset: 0 }}>
-      <ambientLight intensity={1.3} />
-      <directionalLight position={[4, 6, 8]} intensity={2.2} />
-      <directionalLight position={[-6, -2, 3]} intensity={0.6} />
-      {children}
-    </ThreeCanvas>
-  );
-};
+/* the 3D layer is always the 1080 x 1920 graphics stage; other video sizes scale that stage as a whole */
+const Stage: React.FC<{ children: React.ReactNode; z?: number; filter?: string }> = ({ children, z = 12, filter }) => (
+  <ThreeCanvas width={1080} height={1920} camera={{ position: [0, 0, z], fov: 45 }} style={{ position: "absolute", inset: 0, filter }}>
+    <ambientLight intensity={1.3} />
+    <directionalLight position={[4, 6, 8]} intensity={2.2} />
+    <directionalLight position={[-6, -2, 3]} intensity={0.6} />
+    {children}
+  </ThreeCanvas>
+);
 
 export const Bars3D: React.FC<P> = ({ o, project }) => {
   const f = useCurrentFrame();
@@ -62,49 +61,124 @@ export const Bars3D: React.FC<P> = ({ o, project }) => {
 
 const onSphere = (lat: number, lon: number, r: number) =>
   new THREE.Vector3(r * Math.cos(lat) * Math.sin(lon), r * Math.sin(lat), r * Math.cos(lat) * Math.cos(lon));
+const RAD = Math.PI / 180;
+const FOCAL = 960 / Math.tan((45 * RAD) / 2); // pixels per world unit at distance 1 for the 1920 px tall stage
 
+const ATMOS_VERT = "varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
+const ATMOS_FRAG = "uniform vec3 uColor; uniform float uI; varying vec3 vN; void main(){ float i = pow(max(0.0, 0.7 - dot(vN, vec3(0.0, 0.0, 1.0))), 3.5); gl_FragColor = vec4(uColor, 1.0) * i * uI; }";
+
+/* the globe: real continents, places you name, arcs between them, an atmosphere, and glow and blur you can set */
 export const Globe3D: React.FC<P> = ({ o, project, frames }) => {
   const f = useCurrentFrame();
   const p = useCount(8, 1.4);
-  const dots = useMemo(() => {
-    const n = 1400, out = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) {
-      const y = 1 - (2 * (i + 0.5)) / n, r = Math.sqrt(1 - y * y), a = i * 2.399963;
-      out.set([Math.cos(a) * r * 3, y * 3, Math.sin(a) * r * 3], i * 3);
-    }
+  const pr = o.props;
+  const look = String(pr.style || "dots");
+  const places = useMemo(() => parsePlaces(pr.focus), [pr.focus]);
+  const size = Math.max(0.5, Math.min(1.7, Number(pr.size) || 1));
+  const glow = Math.max(0, Math.min(60, pr.glow === undefined || pr.glow === "" ? 14 : Number(pr.glow) || 0));
+  const haze = Math.max(0, Math.min(24, Number(pr.blur) || 0));
+  const atmos = Math.max(0, Math.min(2, pr.atmosphere === undefined || pr.atmosphere === "" ? 0.7 : Number(pr.atmosphere) || 0));
+  const spinDeg = pr.spin === undefined || pr.spin === "" ? 10 : Number(pr.spin) || 0;
+  const tiltDeg = pr.tilt === undefined || pr.tilt === "" ? 14 : Number(pr.tilt) || 0;
+  const nArcs = Math.max(0, Math.min(12, Math.round(pr.arcs === undefined || pr.arcs === "" ? (places.length > 1 ? places.length - 1 : 5) : Number(pr.arcs) || 0)));
+  const accent = tone(project, pr.color, "highlight");
+  const landColour = look === "night" ? accent : col(project, "text");
+  const seaColour = look === "solid" ? "#16345f" : look === "night" ? "#05070f" : col(project, "panel");
+  const t = f / 30;
+
+  const land = useMemo(() => {
+    const pts = spherePoints(look === "night" ? 6000 : 7600, true);
+    const out = new Float32Array(pts.length * 3);
+    pts.forEach(([la, lo], i) => { const v = onSphere(la * RAD, lo * RAD, 3); out.set([v.x, v.y, v.z], i * 3); });
     return out;
-  }, []);
-  const arcs = useMemo(() => Array.from({ length: 7 }, (_, i) => {
-    const a = onSphere((random(`la${i}`) - 0.5) * 2, random(`lo${i}`) * 6.28, 3);
-    const b = onSphere((random(`lb${i}`) - 0.5) * 2, random(`lp${i}`) * 6.28, 3);
-    const mid = a.clone().add(b).multiplyScalar(0.5).normalize().multiplyScalar(4.1);
-    return new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, mid, b), 48, 0.028, 6);
-  }), []);
-  const inPop = EASE(Math.min(1, f / 22));
+  }, [look]);
+  const lines = useMemo(() => {
+    if (look !== "wire") return null;
+    const v: number[] = [];
+    for (let la = -60; la <= 60; la += 30) for (let lo = -180; lo < 180; lo += 6) { const a = onSphere(la * RAD, lo * RAD, 3), b = onSphere(la * RAD, (lo + 6) * RAD, 3); v.push(a.x, a.y, a.z, b.x, b.y, b.z); }
+    for (let lo = -180; lo < 180; lo += 30) for (let la = -84; la < 84; la += 6) { const a = onSphere(la * RAD, lo * RAD, 3), b = onSphere((la + 6) * RAD, lo * RAD, 3); v.push(a.x, a.y, a.z, b.x, b.y, b.z); }
+    return new Float32Array(v);
+  }, [look]);
+
+  // the places and the arcs between them (the first place is the hub when there are more arcs than gaps)
+  const pins = useMemo(() => places.map((pl) => ({ ...pl, v: onSphere(pl.lat * RAD, pl.lon * RAD, 3) })), [places]);
+  const arcs = useMemo(() => {
+    const pairs: [THREE.Vector3, THREE.Vector3][] = [];
+    if (pins.length > 1) for (let i = 0; i < nArcs; i++) pairs.push(pins.length - 1 > i && nArcs <= pins.length - 1 ? [pins[i].v, pins[i + 1].v] : [pins[0].v, pins[1 + (i % (pins.length - 1))].v]);
+    else for (let i = 0; i < nArcs; i++) pairs.push([onSphere((random(`la${i}`) - 0.5) * 2, random(`lo${i}`) * 6.28, 3), onSphere((random(`lb${i}`) - 0.5) * 2, random(`lp${i}`) * 6.28, 3)]);
+    return pairs.map(([a, b]) => {
+      const ang = a.angleTo(b), mid = a.clone().add(b).multiplyScalar(0.5).normalize().multiplyScalar(3 + 0.5 + ang * 0.75);
+      const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+      return { curve, geo: new THREE.TubeGeometry(curve, 56, 0.026, 6) };
+    });
+  }, [pins, nArcs]);
+
+  // face the places you named, then keep turning slowly
+  const centre = useMemo(() => {
+    if (!places.length) return { lat: 12, lon: 70 };
+    const v = places.reduce((a, pl) => a.add(onSphere(pl.lat * RAD, pl.lon * RAD, 1)), new THREE.Vector3()).normalize();
+    return { lat: Math.asin(v.y) / RAD, lon: Math.atan2(v.x, v.z) / RAD };
+  }, [places]);
+  const spinNow = (places.length > 1 ? 0.25 : 1) * spinDeg * t;
+  const ry = -(centre.lon - 14) * RAD + spinNow * RAD * (places.length ? 0.6 : 1), rx = (centre.lat * 0.55 + tiltDeg) * RAD;
+  const scale = (0.62 + EASE(Math.min(1, f / 22)) * 0.06) * size;
+  const y0 = 0.95;
+
+  const euler = new THREE.Euler(rx, ry, 0, "XYZ");
+  const labels = pr.labels === "no" ? [] : pins.filter((pl) => pl.name).map((pl) => {
+    const w = pl.v.clone().applyEuler(euler).multiplyScalar(scale);
+    const depth = 13 - w.z;
+    return { name: pl.name, x: 540 + (w.x * FOCAL) / depth, y: 960 - ((w.y + y0) * FOCAL) / depth, vis: Math.max(0, Math.min(1, (w.z / (3 * scale) - 0.15) * 4)) };
+  });
+  const cssGlow = glow ? `drop-shadow(0 0 ${glow}px ${accent})` : "";
+  const filter = [cssGlow, haze ? `blur(${haze}px)` : ""].filter(Boolean).join(" ") || undefined;
+  const ring = (k: number) => 0.35 + ((t * 0.7 + k * 0.33) % 1) * 1.4;
   return (
     <>
-      <Stage z={13}>
-        <group position={[0, 0.95, 0]} rotation={[0.35, (f / Math.max(60, frames)) * 2.4, 0]} scale={0.48 + inPop * 0.12}>
+      <Stage z={13} filter={filter}>
+        <group position={[0, y0, 0]} rotation={[rx, ry, 0, "XYZ"]} scale={scale}>
           <mesh>
-            <sphereGeometry args={[2.94, 48, 48]} />
-            <meshStandardMaterial color={col(project, "panel")} roughness={0.9} transparent opacity={0.92} />
+            <sphereGeometry args={[2.94, 56, 56]} />
+            <meshStandardMaterial color={seaColour} roughness={look === "solid" ? 0.55 : 0.92} metalness={look === "solid" ? 0.2 : 0} transparent opacity={look === "wire" ? 0.55 : 0.94} />
           </mesh>
+          {lines && <lineSegments><bufferGeometry><bufferAttribute attach="attributes-position" args={[lines, 3]} /></bufferGeometry><lineBasicMaterial color={landColour} transparent opacity={0.28} /></lineSegments>}
           <points>
-            <bufferGeometry><bufferAttribute attach="attributes-position" args={[dots, 3]} /></bufferGeometry>
-            <pointsMaterial size={0.055} color={col(project, "text")} />
+            <bufferGeometry><bufferAttribute attach="attributes-position" args={[land, 3]} /></bufferGeometry>
+            <pointsMaterial size={look === "night" ? 0.05 : 0.062} color={look === "solid" ? tone(project, pr.landColor, "primary") : landColour} transparent opacity={look === "night" ? 0.85 : 0.95} />
           </points>
-          {arcs.map((g, i) => {
-            const total = g.index ? g.index.count : 0;
-            const t = Math.min(1, Math.max(0, (f - 14 - i * 7) / 26));
-            g.setDrawRange(0, Math.floor((total * t) / 3) * 3);
-            return <mesh key={i} geometry={g}><meshBasicMaterial color={col(project, i % 2 ? "accent" : "highlight")} /></mesh>;
+          {arcs.map((a, i) => {
+            const total = a.geo.index ? a.geo.index.count : 0;
+            const k = Math.min(1, Math.max(0, (f - 14 - i * 8) / 28));
+            a.geo.setDrawRange(0, Math.floor((total * k) / 3) * 3);
+            const head = a.curve.getPoint(Math.min(1, ((t * 0.5 + i * 0.21) % 1)));
+            return (
+              <group key={i}>
+                <mesh geometry={a.geo}><meshBasicMaterial color={i % 2 ? col(project, "accent") : accent} /></mesh>
+                {k >= 1 && <mesh position={head}><sphereGeometry args={[0.07, 12, 12]} /><meshBasicMaterial color="#ffffff" /></mesh>}
+              </group>
+            );
           })}
+          {pins.map((pl, i) => (
+            <group key={i} position={pl.v.clone().multiplyScalar(1.004)} quaternion={new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), pl.v.clone().normalize())}>
+              <mesh><sphereGeometry args={[0.1, 14, 14]} /><meshBasicMaterial color={accent} /></mesh>
+              {[0, 1].map((k) => <mesh key={k} scale={ring(k + i * 0.3)}><ringGeometry args={[0.16, 0.2, 32]} /><meshBasicMaterial color={accent} transparent opacity={Math.max(0, 1 - ring(k + i * 0.3) / 1.75)} side={THREE.DoubleSide} /></mesh>)}
+            </group>
+          ))}
         </group>
+        {atmos > 0 && (
+          <mesh position={[0, y0, 0]} scale={scale * 1.1}>
+            <sphereGeometry args={[3, 48, 48]} />
+            <shaderMaterial vertexShader={ATMOS_VERT} fragmentShader={ATMOS_FRAG} uniforms={{ uColor: { value: new THREE.Color(tone(project, pr.atmosphereColor, "peri")) }, uI: { value: atmos * 1.15 } }} side={THREE.BackSide} blending={THREE.AdditiveBlending} transparent depthWrite={false} />
+          </mesh>
+        )}
       </Stage>
-      <Kicker project={project} top={350}>{o.props.kicker}</Kicker>
+      {labels.map((l, i) => l.vis > 0.02 && (
+        <div key={i} style={{ position: "absolute", left: l.x, top: l.y - 62, transform: "translateX(-50%)", opacity: l.vis * Math.min(1, p * 2), fontSize: 30, fontWeight: 600, color: col(project, "text"), textShadow: SHADOW, whiteSpace: "nowrap", background: alpha(col(project, "bg"), 0.55), padding: "2px 14px", borderRadius: 999 }}>{l.name}</div>
+      ))}
+      <Kicker project={project} top={350}>{pr.kicker}</Kicker>
       <Center top={1120}>
-        {o.props.value ? <div style={{ fontSize: fit(o.props.value, 130), fontWeight: 700, color: col(project, "highlight") }}>{countText(o.props.value, p)}</div> : null}
-        <div style={{ fontSize: 42, color: col(project, "text") }}>{o.props.label}</div>
+        {pr.value ? <div style={{ fontSize: fit(pr.value, 130), fontWeight: 700, color: col(project, "highlight") }}>{countText(pr.value, p)}</div> : null}
+        <div style={{ fontSize: 42, color: col(project, "text") }}>{pr.label}</div>
       </Center>
     </>
   );

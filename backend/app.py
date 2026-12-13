@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from . import (ai_edit, checks, footage, jobs, llm, logs, mcp, readiness, recordings, render, research, script_agent,
-               brandkit, settings, sfxkit, skills, store, timeline, trends, voices)
+               brandkit, motionspec, settings, sfxkit, skills, store, timeline, trends, voices)
 from .config import ROOT, PORT, env
 from .voice import write_wav
 
@@ -136,6 +136,18 @@ def edit_with_ai(pid: str, body: dict):
     overlays = body.get("overlays") if isinstance(body.get("overlays"), list) else None
     target = str(body.get("overlay") or "") or None
     return jobs.submit("ai-edit", pid, lambda rep: ai_edit.run(pid, scene, instruction, overlays, target, rep))
+
+
+@app.post("/api/projects/{pid}/graphic")
+def design_graphic(pid: str, body: dict):
+    """The AI designs a moving graphic from a description (or redesigns the one given)."""
+    store.load(pid)
+    prompt = str(body.get("prompt") or "").strip()
+    if not prompt:
+        raise HTTPException(400, "Say what the graphic should show.")
+    context = str(body.get("context") or "")[:600]
+    current = body.get("current") if isinstance(body.get("current"), dict) else None
+    return jobs.submit("graphic", pid, lambda rep: motionspec.make(prompt, context, current, rep))
 
 
 @app.get("/api/skills")
