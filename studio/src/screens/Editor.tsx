@@ -9,6 +9,7 @@ import { Footage, Graphics, Sounds } from "../editor/Library";
 import { Sel, SoundLib, duplicate, limit, move, remove, rippleRemove, sceneAt, sceneIndex, shotId, split, starts } from "../editor/model";
 import { Mixer } from "../editor/Mixer";
 import { FORMATS } from "../video/types";
+import type { Project } from "../video/types";
 import { Transcript } from "../editor/Transcript";
 import { Monitor } from "../editor/Monitor";
 import { SourceMonitor } from "../editor/SourceMonitor";
@@ -21,6 +22,44 @@ import { useVoices, VoicePicker } from "./VoicePicker";
 
 const keep = (key: string, fallback: number) => { try { return Number(localStorage.getItem(key)) || fallback; } catch { return fallback; } };
 const store = (key: string, v: number) => { try { localStorage.setItem(key, String(v)); } catch { /* private mode */ } };
+
+const BAR_PALETTES: [string, string[]][] = [["Brand", []], ["Sunset", ["#FF5E62", "#FF9966", "#FFE66D"]], ["Ocean", ["#00C6FF", "#0072FF", "#7B2FF7"]], ["Neon", ["#FF2E97", "#8A2BE2", "#00E5FF"]], ["Rainbow", ["#FF4B4B", "#FFB400", "#7ED957", "#2EC4FF", "#A15CFF"]], ["Forest", ["#B7F171", "#3DDC97", "#0E9F6E"]], ["Gold", ["#FFF1B8", "#F4B63F", "#C77700"]]];
+
+/* every setting of the progress line, in one place */
+const BarEditor: React.FC<{ project: Project; update: (fn: (p: Project) => void) => void }> = ({ project, update }) => {
+  const bar = project.bar ?? {};
+  const pal = bar.colors?.length ? bar.colors : bar.color2 ? [bar.color || project.brand.accent, bar.color2] : [bar.color || project.brand.accent];
+  const set = (patch: Record<string, any>) => update((p) => { p.bar = { ...(p.bar ?? {}), ...patch }; });
+  const setColors = (c: string[]) => set({ colors: c.length ? c : undefined, color: undefined, color2: undefined });
+  const sel = (label: string, key: string, def: string, opts: [string, string][]) => <label>{label}<select value={(bar as any)[key] ?? def} onChange={(e) => set({ [key]: e.target.value })}>{opts.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></label>;
+  return (
+    <>
+      <div className="wide">Colours
+        <div className="row" style={{ flexWrap: "wrap", gap: 6, margin: "6px 0" }}>
+          {pal.map((c, i) => (
+            <span key={i} className="row" style={{ gap: 2 }}>
+              <input type="color" aria-label={`Colour ${i + 1}`} value={c} onChange={(e) => setColors(pal.map((x, k) => (k === i ? e.target.value : x)))} />
+              {pal.length > 1 && <button className="icononly" aria-label={`Remove colour ${i + 1}`} onClick={() => setColors(pal.filter((_, k) => k !== i))}>×</button>}
+            </span>
+          ))}
+          {pal.length < 6 && <button onClick={() => setColors([...pal, pal[pal.length - 1]])}>Add colour</button>}
+        </div>
+        <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>{BAR_PALETTES.map(([n, c]) => <button key={n} className="copybtn" onClick={() => setColors(c)}>{n}</button>)}</div>
+      </div>
+      {pal.length > 1 && sel("Colours run", "mode", "gradient", [["gradient", "Blended along the line"], ["scene", "One colour per scene"]])}
+      {sel("Style", "style", "line", [["line", "One line filling up"], ["scenes", "One piece per scene"], ["dots", "One dot per scene"], ["frame", "Frame around the screen"]])}
+      {sel("Moving effect", "fill", "none", [["none", "None"], ["shimmer", "Shimmer sweep"], ["stripes", "Moving stripes"], ["pulse", "Breathing glow"]])}
+      {sel("Head of the line", "cap", "none", [["none", "Plain"], ["dot", "Glowing dot"], ["comet", "Comet tail"], ["spark", "Spark"]])}
+      {sel("At the very end", "ending", "none", [["none", "Nothing"], ["flash", "Flash"], ["grow", "Swell thicker"]])}
+      {sel("Edge", "pos", "top", [["top", "Top"], ["bottom", "Bottom"]])}
+      <label>Thickness<input type="range" min={2} max={24} value={bar.height ?? 7} onChange={(e) => set({ height: +e.target.value })} /></label>
+      <label>Strength<input type="range" min={0.2} max={1} step={0.05} value={bar.opacity ?? 1} onChange={(e) => set({ opacity: +e.target.value })} /></label>
+      <label>Glow<input type="range" min={0} max={24} value={bar.glow ?? 0} onChange={(e) => set({ glow: +e.target.value })} /></label>
+      <label className="check"><input type="checkbox" checked={!!bar.round} onChange={(e) => set({ round: e.target.checked })} /> Rounded ends</label>
+      <label className="check"><input type="checkbox" checked={!!bar.ticks} onChange={(e) => set({ ticks: e.target.checked })} /> Marks where each scene starts</label>
+    </>
+  );
+};
 
 export const Editor: React.FC<Ctx & { focus?: string }> = (ctx) => {
   const { project, update, run, busy, fail } = ctx;
@@ -167,13 +206,7 @@ export const Editor: React.FC<Ctx & { focus?: string }> = (ctx) => {
                   ))}
                 </fieldset>
                 <fieldset className="wide"><legend>Progress line (the thin line along the edge)</legend>
-                  <label>Colour<span className="row"><input type="color" value={project.bar?.color ?? project.brand.accent} onChange={(e) => update((p) => { p.bar = { ...(p.bar ?? {}), color: e.target.value }; })} />{project.bar?.color && <button onClick={() => update((p) => { p.bar = { ...(p.bar ?? {}), color: undefined }; })}>Brand colour</button>}</span></label>
-                  <label>Style<select value={project.bar?.style ?? "line"} onChange={(e) => update((p) => { p.bar = { ...(p.bar ?? {}), style: e.target.value as any }; })}><option value="line">One line filling up</option><option value="scenes">One piece per scene</option><option value="dots">One dot per scene</option></select></label>
-                  <label>Edge<select value={project.bar?.pos ?? "top"} onChange={(e) => update((p) => { p.bar = { ...(p.bar ?? {}), pos: e.target.value as any }; })}><option value="top">Top</option><option value="bottom">Bottom</option></select></label>
-                  <label>Thickness<input type="range" min={2} max={24} value={project.bar?.height ?? 7} onChange={(e) => update((p) => { p.bar = { ...(p.bar ?? {}), height: +e.target.value }; })} /></label>
-                  <label>Strength<input type="range" min={0.2} max={1} step={0.05} value={project.bar?.opacity ?? 1} onChange={(e) => update((p) => { p.bar = { ...(p.bar ?? {}), opacity: +e.target.value }; })} /></label>
-                  <label>Glow<input type="range" min={0} max={24} value={project.bar?.glow ?? 0} onChange={(e) => update((p) => { p.bar = { ...(p.bar ?? {}), glow: +e.target.value }; })} /></label>
-                  <label className="check"><input type="checkbox" checked={!!project.bar?.round} onChange={(e) => update((p) => { p.bar = { ...(p.bar ?? {}), round: e.target.checked }; })} /> Rounded ends</label>
+                  <BarEditor project={project} update={update} />
                 </fieldset>
                 <p className="muted">To remove single caption words or a whole scene's captions, click the caption clip on the timeline, or the scene.</p>
               </div>

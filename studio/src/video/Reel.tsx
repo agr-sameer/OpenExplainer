@@ -192,21 +192,69 @@ const Wipe: React.FC<{ project: Project }> = ({ project }) => {
   return <AbsoluteFill style={{ background: col(project, "highlight"), transform: `translateX(${x}%)` }} />;
 };
 
-/* the thin line along the edge that shows how far the video has played: colour, thickness, edge and style are the person's */
+/* the thin line along the edge that shows how far the video has played. Colours, style, a moving fill effect, a head, a finish and
+   scene ticks are all the person's choice (Captions panel > Progress line). */
 const ProgressLine: React.FC<{ project: Project; f: number; total: number; starts: number[] }> = ({ project, f, total, starts }) => {
   const b = project.bar ?? {};
-  const h = Math.max(2, Math.min(40, b.height ?? 7)), color = b.color || col(project, "accent"), style = b.style ?? "line";
-  const common: React.CSSProperties = { position: "absolute", left: 0, ...(b.pos === "bottom" ? { bottom: 0 } : { top: 0 }), opacity: b.opacity ?? 1, filter: b.glow ? `drop-shadow(0 0 ${b.glow}px ${color})` : undefined };
-  const pct = (f / Math.max(1, total - 1)) * 100, r = b.round ? h : 0;
-  if (style === "line") return <div style={{ ...common, height: h, width: `${pct}%`, background: color, borderRadius: r }} />;
-  const n = starts.length, gap = Math.max(4, h);
+  const pal = b.colors?.length ? b.colors : b.color2 ? [b.color || col(project, "accent"), b.color2] : [b.color || col(project, "accent")];
+  const style = b.style ?? "line", n = starts.length, last = Math.max(1, total - 1);
+  const grow = b.ending === "grow" ? interpolate(f, [total - 18, total - 6], [1, 2.6], clamp) : 1;
+  const h = Math.max(2, Math.min(40, b.height ?? 7)) * grow;
+  const pct = Math.min(100, (f / last) * 100), r = b.round ? h : 0;
+  const flash = b.ending === "flash" ? interpolate(f, [total - 14, total - 8, total - 1], [0, 1, 0.35], clamp) : 0;
+  const pulse = b.fill === "pulse" ? 0.78 + 0.22 * Math.sin(f / 5) : 1;
+  const glow = (b.glow ?? 0) + flash * 18 + (b.fill === "pulse" ? 6 * Math.sin(f / 5) ** 2 : 0);
+  const gradient = (parts: string[]) => (parts.length > 1 ? `linear-gradient(90deg, ${parts.join(", ")})` : parts[0]);
+  const stops = pal.length > 1 ? pal.map((c, i) => `${c} ${Math.round((i / (pal.length - 1)) * 100)}%`) : pal;
+  // whole-bar paint: a smooth blend of the colours, or one colour per scene with hard edges
+  const paint = b.mode === "scene" && n > 1
+    ? gradient(starts.flatMap((st, i) => { const c = pal[i % pal.length], a0 = (st / last) * 100, a1 = ((i + 1 < n ? starts[i + 1] : total) / last) * 100; return [`${c} ${a0}%`, `${c} ${a1}%`]; }))
+    : gradient(stops);
+  const fx = b.fill ?? "none";
+  const overlay: React.CSSProperties | null = fx === "shimmer"
+    ? { background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.75), transparent)", width: 220, transform: `translateX(${((f * 14) % 1500) - 220}px)` }
+    : fx === "stripes" ? { inset: 0, background: "repeating-linear-gradient(45deg, rgba(255,255,255,0.28) 0 7px, transparent 7px 14px)", backgroundPosition: `${f * 1.5}px 0` } : null;
+  const common: React.CSSProperties = { position: "absolute", left: 0, ...(b.pos === "bottom" ? { bottom: 0 } : { top: 0 }), opacity: (b.opacity ?? 1) * pulse, filter: glow ? `drop-shadow(0 0 ${glow}px ${pal[Math.min(pal.length - 1, Math.floor((pct / 100) * pal.length))]}) brightness(${1 + flash * 0.6})` : flash ? `brightness(${1 + flash * 0.6})` : undefined };
+
+  if (style === "frame") {
+    const id = "pf" + pal.join("").replace(/[^a-z0-9]/gi, "");
+    return (
+      <svg style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: common.opacity, filter: common.filter }}>
+        <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1">{pal.map((c, i) => <stop key={i} offset={pal.length > 1 ? i / (pal.length - 1) : 0} stopColor={c} />)}</linearGradient></defs>
+        <rect x={h / 2} y={h / 2} width={`calc(100% - ${h}px)`} height={`calc(100% - ${h}px)`} rx={b.round ? 28 : 0} fill="none" stroke={`url(#${id})`} strokeWidth={h} pathLength={100} strokeDasharray={`${pct} 100`} />
+      </svg>
+    );
+  }
+
+  if (style === "line") {
+    const headColor = pal[pal.length - 1];
+    return (
+      <>
+        <div style={{ ...common, width: "100%", height: h, pointerEvents: "none" }}>
+          <div style={{ position: "absolute", inset: 0, clipPath: `inset(0 ${100 - pct}% 0 0 round ${r}px)`, background: paint, overflow: "hidden" }}>
+            {overlay && <div style={{ position: "absolute", top: 0, bottom: 0, ...overlay }} />}
+          </div>
+          {b.ticks && starts.slice(1).map((st, i) => <div key={i} style={{ position: "absolute", left: `${(st / last) * 100}%`, top: 0, bottom: 0, width: 3, background: "rgba(0,0,0,0.55)" }} />)}
+          {b.cap === "comet" && <div style={{ position: "absolute", left: `calc(${pct}% - 240px)`, width: 240, top: 0, bottom: 0, background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.85))", borderRadius: r }} />}
+          {b.cap === "dot" && <div style={{ position: "absolute", left: `${pct}%`, top: "50%", width: h * 2.6, height: h * 2.6, marginLeft: -h * 1.3, marginTop: -h * 1.3, borderRadius: 999, background: "#fff", boxShadow: `0 0 ${h * 2}px ${headColor}` }} />}
+          {b.cap === "spark" && <div style={{ position: "absolute", left: `${pct}%`, top: -h * 1.2, bottom: -h * 1.2, width: Math.max(3, h * 0.45), marginLeft: -2, background: "#fff", borderRadius: 4, boxShadow: `0 0 ${h * 2}px ${headColor}` }} />}
+        </div>
+      </>
+    );
+  }
+
+  const gap = Math.max(4, h);
   return (
     <div style={{ ...common, width: "100%", height: h, display: "flex", gap }}>
       {starts.map((st, i) => {
         const end = i + 1 < n ? starts[i + 1] : total, fill = Math.max(0, Math.min(1, (f - st) / Math.max(1, end - st)));
+        const own = b.mode === "scene" ? pal[i % pal.length] : null;
+        const seg = own ?? (pal.length > 1 ? `color-mix(in srgb, ${pal[Math.min(pal.length - 2, Math.floor((i / Math.max(1, n - 1)) * (pal.length - 1)))]} ${Math.round((1 - (((i / Math.max(1, n - 1)) * (pal.length - 1)) % 1)) * 100)}%, ${pal[Math.min(pal.length - 1, Math.floor((i / Math.max(1, n - 1)) * (pal.length - 1)) + 1)]})` : pal[0]);
         return style === "dots"
-          ? <div key={i} style={{ flex: 1, display: "flex", justifyContent: "center" }}><div style={{ width: h * 2, height: h * 2, borderRadius: 999, background: fill >= 1 ? color : fill > 0 ? color : "rgba(255,255,255,0.25)", opacity: fill > 0 ? 1 : 0.7, transform: `scale(${0.7 + fill * 0.3})` }} /></div>
-          : <div key={i} style={{ flex: end - st, background: "rgba(255,255,255,0.22)", borderRadius: r, overflow: "hidden" }}><div style={{ width: `${fill * 100}%`, height: "100%", background: color }} /></div>;
+          ? <div key={i} style={{ flex: 1, display: "flex", justifyContent: "center" }}><div style={{ width: h * 2, height: h * 2, borderRadius: 999, background: fill > 0 ? seg : "rgba(255,255,255,0.25)", opacity: fill > 0 ? 1 : 0.7, transform: `scale(${0.7 + fill * 0.3})` }} /></div>
+          : <div key={i} style={{ flex: end - st, background: "rgba(255,255,255,0.22)", borderRadius: r, overflow: "hidden", position: "relative" }}>
+              <div style={{ width: `${fill * 100}%`, height: "100%", background: own ?? seg, position: "relative", overflow: "hidden" }}>{overlay && fill > 0 && <div style={{ position: "absolute", top: 0, bottom: 0, ...overlay }} />}</div>
+            </div>;
       })}
     </div>
   );
