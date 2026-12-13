@@ -82,7 +82,7 @@ def get_project(pid: str):
 
 
 EDITABLE = ("topic", "language", "source", "angle", "seconds", "brand", "voice", "captions", "audio", "script", "scenes", "seriesTag",
-            "rightsConfirmed", "tracks", "hide", "notes", "markers")
+            "rightsConfirmed", "tracks", "hide", "notes", "markers", "bar")
 
 
 @app.put("/api/projects/{pid}")

@@ -145,9 +145,19 @@ const SceneView: React.FC<{ scene: Scene; project: Project; mediaBase: string }>
         {!project.tracks?.graphics?.hidden && scene.overlays.map((o) => {
           const def = OVERLAYS[o.type];
           if (!def) return null;
+          // the logo cards own the screen: any other graphic ends where one starts and none starts underneath it
+          let dur = o.dur;
+          if (!LOGO_CARDS.has(o.type)) {
+            for (const k of scene.overlays) {
+              if (!LOGO_CARDS.has(k.type)) continue;
+              if (o.at >= k.at - 0.05 && o.at < k.at + k.dur) dur = 0;
+              else if (k.at > o.at && k.at < o.at + dur) dur = Math.min(dur, k.at - o.at);
+            }
+          }
+          if (dur <= 0.04) return null;
           return (
-            <Sequence key={o.id} from={Math.round(o.at * FPS)} durationInFrames={frames(o.dur)} layout="none">
-              <Layer o={o} def={def} project={project} mediaBase={mediaBase} frames={frames(o.dur)} />
+            <Sequence key={o.id} from={Math.round(o.at * FPS)} durationInFrames={frames(dur)} layout="none">
+              <Layer o={o} def={def} project={project} mediaBase={mediaBase} frames={frames(dur)} />
             </Sequence>
           );
         })}
@@ -182,6 +192,26 @@ const Wipe: React.FC<{ project: Project }> = ({ project }) => {
   return <AbsoluteFill style={{ background: col(project, "highlight"), transform: `translateX(${x}%)` }} />;
 };
 
+/* the thin line along the edge that shows how far the video has played: colour, thickness, edge and style are the person's */
+const ProgressLine: React.FC<{ project: Project; f: number; total: number; starts: number[] }> = ({ project, f, total, starts }) => {
+  const b = project.bar ?? {};
+  const h = Math.max(2, Math.min(40, b.height ?? 7)), color = b.color || col(project, "accent"), style = b.style ?? "line";
+  const common: React.CSSProperties = { position: "absolute", left: 0, ...(b.pos === "bottom" ? { bottom: 0 } : { top: 0 }), opacity: b.opacity ?? 1, filter: b.glow ? `drop-shadow(0 0 ${b.glow}px ${color})` : undefined };
+  const pct = (f / Math.max(1, total - 1)) * 100, r = b.round ? h : 0;
+  if (style === "line") return <div style={{ ...common, height: h, width: `${pct}%`, background: color, borderRadius: r }} />;
+  const n = starts.length, gap = Math.max(4, h);
+  return (
+    <div style={{ ...common, width: "100%", height: h, display: "flex", gap }}>
+      {starts.map((st, i) => {
+        const end = i + 1 < n ? starts[i + 1] : total, fill = Math.max(0, Math.min(1, (f - st) / Math.max(1, end - st)));
+        return style === "dots"
+          ? <div key={i} style={{ flex: 1, display: "flex", justifyContent: "center" }}><div style={{ width: h * 2, height: h * 2, borderRadius: 999, background: fill >= 1 ? color : fill > 0 ? color : "rgba(255,255,255,0.25)", opacity: fill > 0 ? 1 : 0.7, transform: `scale(${0.7 + fill * 0.3})` }} /></div>
+          : <div key={i} style={{ flex: end - st, background: "rgba(255,255,255,0.22)", borderRadius: r, overflow: "hidden" }}><div style={{ width: `${fill * 100}%`, height: "100%", background: color }} /></div>;
+      })}
+    </div>
+  );
+};
+
 const Video: React.FC<ReelProps> = ({ project, mediaBase }) => {
   const f = useCurrentFrame();
   const total = totalFrames(project);
@@ -197,7 +227,7 @@ const Video: React.FC<ReelProps> = ({ project, mediaBase }) => {
         </Sequence>
       ))}
       {project.scenes.map((s, i) => (i && s.transition === "wipe" ? <Sequence key={"w" + s.id} from={starts[i] - 7} durationInFrames={15}><Wipe project={project} /></Sequence> : i && s.transition === "flash" ? <Sequence key={"w" + s.id} from={starts[i] - 3} durationInFrames={10}><Flash /></Sequence> : null))}
-      {project.hide?.progress ? null : <div style={{ position: "absolute", top: 0, left: 0, height: 7, width: `${(f / Math.max(1, total - 1)) * 100}%`, background: col(project, "accent") }} />}
+      {project.hide?.progress ? null : <ProgressLine project={project} f={f} total={total} starts={starts} />}
       {a.bed && !project.tracks?.music?.muted ? <Audio src={mediaBase + a.bed} volume={a.musicVolume} /> : null}
       {a.sfx && a.sfxFile && !project.tracks?.sfx?.muted ? <Audio src={mediaBase + a.sfxFile} volume={a.sfxVolume} /> : null}
     </AbsoluteFill>

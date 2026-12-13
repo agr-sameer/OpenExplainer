@@ -68,7 +68,7 @@ def _num(v, lo, hi):
         return None
     if f != f or f in (float("inf"), float("-inf")):
         return None
-    f = max(lo, min(hi, f))
+    f = float(max(lo, min(hi, f)))
     return int(f) if f.is_integer() else round(f, 3)
 
 
@@ -278,7 +278,11 @@ def make(prompt, context="", current=None, report=lambda *a: None):
         logs.warn(f"The AI could not design this graphic ({str(e)[:160]}), so the nearest ready-made scene was used.")
     finally:
         llm.unload()
-    spec = clean((raw or {}).get("spec"))
+    try:
+        spec = clean((raw or {}).get("spec"))
+    except Exception as e:  # a strange reply must never fail the job
+        logs.warn(f"The AI's graphic could not be read ({str(e)[:120]}), so the nearest ready-made scene was used.")
+        spec = {}
     by = "ai"
     if not spec.get("preset") and not spec.get("layers"):
         preset = guess(want + " " + context) or "particles"

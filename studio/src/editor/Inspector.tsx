@@ -1,4 +1,5 @@
 /* Effect controls for whatever is selected. */
+import { sampleSpec } from "../video/motion";
 import { Icon } from "../icons";
 import React, { useState } from "react";
 import type { Ctx } from "../App";
@@ -226,11 +227,15 @@ const Graphic: React.FC<Props & { i: number }> = (props) => {
         </select>
       </label>
       <Actions {...props} splitting />
+      <label>Top line of this scene (top-left label)<input value={s.chip} placeholder="e.g. 2010 to 2019" onChange={(e) => update((p) => { p.scenes[i].chip = e.target.value; })} /></label>
       <Section title="Content">
         {CHARTS.includes(o.type)
           ? <ChartEditor overlay={o} project={project} edit={(fn) => edit(fn)} />
           : Object.entries(OVERLAYS[o.type]?.fields ?? {}).map(([k, kind]) => {
-            const set = (v: any) => edit((x) => { x.props[k] = v; });
+            const set = (v: any) => edit((x) => {
+              x.props[k] = v;
+              if (k === "preset" && (x.type === "motion" || x.type === "ambient")) x.props.spec = sampleSpec(String(v));  // the scene follows the choice
+            });
             if (kind === "items") return <Items key={o.id + k} value={o.props.items ?? []} onChange={(v) => edit((x) => { x.props.items = v; })} />;
             if (kind === "choice") return <label key={k}>{k}<select value={o.props[k] ?? ""} onChange={(e) => set(e.target.value)}>{(OVERLAYS[o.type].options?.[k] ?? []).map((c) => <option key={c} value={c}>{c}</option>)}</select></label>;
             if (kind === "long") return <label key={k}>{k}<textarea rows={8} spellCheck={false} style={{ fontFamily: "var(--mono, monospace)" }} value={o.props[k] ?? ""} onChange={(e) => set(e.target.value)} /></label>;

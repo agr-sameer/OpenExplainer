@@ -488,3 +488,9 @@ export const Motion: React.FC<P> = ({ o, project }) => {
 
 /* the same scenes behind another graphic */
 export const Ambient: React.FC<P> = ({ o, project }) => <MotionScene spec={specOf(o)} project={project} id={o.id} ambient />;
+
+/* the full, editable version of a preset: every knob it has, so the JSON in the editor shows what can be changed */
+export const sampleSpec = (preset: string): Spec => {
+  const [color, color2] = PRESET_COLORS[preset] ?? ["#FFFFFF", "#6FD3FF"];
+  return { preset, params: { color, color2, speed: 1, density: 1, intensity: 1 }, bg: {}, fx: {}, layers: [] };
+};

@@ -58,3 +58,7 @@ plan = director.validate({"beats": [{"id": "b1", "visuals": [{"type": "statement
 bd = plan["b1"]["backdrop"]
 ok("ambient backdrop fitted", bd and bd["type"] == "ambient" and bd["props"].get("spec", {}).get("preset") == "snow")
 print("motion OK")
+
+# a model that sends whole numbers where a bound is an int must not crash the sanitiser
+r = motionspec.clean({"layers": [{"kind": "particles", "mode": "snow", "count": 5, "speed": 0, "size": [1, 2], "opacity": 1, "rotate": 0}, {"kind": "shape", "shape": "circle", "r": 1, "x": 0}]})
+ok("int bounds do not crash", len(r.get("layers", [])) == 2)

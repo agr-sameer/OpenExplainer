@@ -166,6 +166,15 @@ export const Editor: React.FC<Ctx & { focus?: string }> = (ctx) => {
                     <label key={k} className="check"><input type="checkbox" checked={!project.hide?.[k]} onChange={(e) => update((p) => { p.hide = { ...(p.hide ?? {}), [k]: !e.target.checked }; })} /> {l}</label>
                   ))}
                 </fieldset>
+                <fieldset className="wide"><legend>Progress line (the thin line along the edge)</legend>
+                  <label>Colour<span className="row"><input type="color" value={project.bar?.color ?? project.brand.accent} onChange={(e) => update((p) => { p.bar = { ...(p.bar ?? {}), color: e.target.value }; })} />{project.bar?.color && <button onClick={() => update((p) => { p.bar = { ...(p.bar ?? {}), color: undefined }; })}>Brand colour</button>}</span></label>
+                  <label>Style<select value={project.bar?.style ?? "line"} onChange={(e) => update((p) => { p.bar = { ...(p.bar ?? {}), style: e.target.value as any }; })}><option value="line">One line filling up</option><option value="scenes">One piece per scene</option><option value="dots">One dot per scene</option></select></label>
+                  <label>Edge<select value={project.bar?.pos ?? "top"} onChange={(e) => update((p) => { p.bar = { ...(p.bar ?? {}), pos: e.target.value as any }; })}><option value="top">Top</option><option value="bottom">Bottom</option></select></label>
+                  <label>Thickness<input type="range" min={2} max={24} value={project.bar?.height ?? 7} onChange={(e) => update((p) => { p.bar = { ...(p.bar ?? {}), height: +e.target.value }; })} /></label>
+                  <label>Strength<input type="range" min={0.2} max={1} step={0.05} value={project.bar?.opacity ?? 1} onChange={(e) => update((p) => { p.bar = { ...(p.bar ?? {}), opacity: +e.target.value }; })} /></label>
+                  <label>Glow<input type="range" min={0} max={24} value={project.bar?.glow ?? 0} onChange={(e) => update((p) => { p.bar = { ...(p.bar ?? {}), glow: +e.target.value }; })} /></label>
+                  <label className="check"><input type="checkbox" checked={!!project.bar?.round} onChange={(e) => update((p) => { p.bar = { ...(p.bar ?? {}), round: e.target.checked }; })} /> Rounded ends</label>
+                </fieldset>
                 <p className="muted">To remove single caption words or a whole scene's captions, click the caption clip on the timeline, or the scene.</p>
               </div>
     ),

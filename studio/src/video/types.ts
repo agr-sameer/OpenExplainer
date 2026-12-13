@@ -44,6 +44,7 @@ export type Project = {
   audio: { music: string; musicVolume: number; sfx: boolean; sfxPack?: string; sfxVolume: number; bed?: string; sfxFile?: string; musicStart?: number; musicOffset?: number; fadeIn?: number; fadeOut?: number; duck?: number; musicName?: string; voiceFx?: VoiceFx };
   tracks?: Tracks; format?: string;
   markers?: { t: number; label?: string }[];
+  bar?: { color?: string; height?: number; pos?: "top" | "bottom"; style?: "line" | "scenes" | "dots"; opacity?: number; glow?: number; round?: boolean }; // the progress line
   hide?: Partial<Record<"chip" | "logo" | "source" | "progress", boolean>>; // screen furniture the person switched off
   sources: { id: string; title: string; url: string; text: string }[];
   direction?: Record<string, any>;

@@ -319,3 +319,4 @@ h1{font-weight:500}
 .skill-edit .rail-list{max-height:calc(100vh - 380px);min-height:120px}
 .describe{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;padding:10px;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:10px}
 .describe textarea{min-height:56px;resize:vertical}
+.copybtn{font-size:12px;padding:3px 10px;margin:4px 6px 4px 0}

@@ -60,6 +60,17 @@ export const JobPanel: React.FC<{ job: Job; stop: () => void }> = ({ job, stop }
   );
 };
 
+/* copies text to the clipboard (works on plain http too) and says so */
+export const copyText = async (text: string) => {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* fall through */ }
+  const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch { /* ignore */ } t.remove(); return ok;
+};
+export const CopyButton: React.FC<{ text: string | (() => string); label?: string }> = ({ text, label = "Copy" }) => {
+  const [done, setDone] = React.useState("");
+  return <button type="button" className="copybtn" onClick={async (e) => { e.preventDefault(); e.stopPropagation(); const ok = await copyText(typeof text === "function" ? text() : text); setDone(ok ? "Copied" : "Select and copy by hand"); setTimeout(() => setDone(""), 1800); }}>{done || label}</button>;
+};
+
 export const ErrorPanel: React.FC<{ error: AppError; retry?: () => void; settings: () => void; activity: () => void; close: () => void }> = ({ error, retry, settings, activity, close }) => (
   <section className="errorpanel" role="alert">
     <Icon name="alert" size={20} />
@@ -70,6 +81,7 @@ export const ErrorPanel: React.FC<{ error: AppError; retry?: () => void; setting
         {retry && <button className="primary" onClick={retry}><Icon name="refresh" size={14} /> Try again</button>}
         <button onClick={settings}>Open settings</button>
         <button onClick={activity}>See what happened</button>
+        <CopyButton label="Copy error" text={() => [error.message, error.hint, error.detail].filter(Boolean).join("\n\n")} />
       </div>
       {error.detail && <details><summary>Technical details</summary><pre>{error.detail}</pre></details>}
     </div>

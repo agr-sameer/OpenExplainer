@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { api, Job, seconds } from "../api";
 import { Icon } from "../icons";
-import { jobName, StepHead, StepList, Totals } from "../ui";
+import { CopyButton, jobName, StepHead, StepList, Totals } from "../ui";
 
 export const Activity: React.FC<{ fail: (e: unknown) => void }> = ({ fail }) => {
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -40,20 +40,21 @@ export const Activity: React.FC<{ fail: (e: unknown) => void }> = ({ fail }) => 
         </ul>
         {job && jobs.length > 0 && (
           <section>
-            {job.error && <div className="note warn"><b>{job.error.message}</b> {job.error.hint}</div>}
+            {job.error && <div className="note warn"><b>{job.error.message}</b> {job.error.hint} <CopyButton label="Copy error" text={() => [job.error!.message, job.error!.hint, job.error!.detail].filter(Boolean).join("\n\n")} /></div>}
             {(job.totals ?? []).length > 0 && <><h2>Where the time went</h2><Totals totals={job.totals!} /></>}
             <h2>Steps</h2>
             <StepList steps={job.steps ?? []} />
             <details><summary>Full log of this task ({job.log?.length ?? 0} lines)</summary>
+              <CopyButton label="Copy log" text={() => (job.log ?? []).map((l) => `${l.t.toFixed(1).padStart(7)}s  ${l.level === "info" ? "" : l.level.toUpperCase() + " "}${l.text}`).join("\n")} />
               <pre>{(job.log ?? []).map((l) => `${l.t.toFixed(1).padStart(7)}s  ${l.level === "info" ? "" : l.level.toUpperCase() + " "}${l.text}`).join("\n")}</pre>
             </details>
-            {job.error?.detail && <details><summary>Technical details of the failure</summary><pre>{job.error.detail}</pre></details>}
+            {job.error?.detail && <details><summary>Technical details of the failure</summary><CopyButton label="Copy details" text={job.error.detail!} /><pre>{job.error.detail}</pre></details>}
           </section>
         )}
       </div>
       <details onToggle={(e) => { if ((e.target as HTMLDetailsElement).open) api<{ lines: string[]; file: string }>("/logs?lines=400").then(setLog).catch(fail); }}>
         <summary>App log (last 400 lines)</summary>
-        {log && <><p className="muted">File: {log.file}. API keys are never written to it.</p><pre>{log.lines.join("\n")}</pre></>}
+        {log && <><p className="muted">File: {log.file}. API keys are never written to it. <CopyButton label="Copy log" text={() => log.lines.join("\n")} /></p><pre>{log.lines.join("\n")}</pre></>}
       </details>
     </div>
   );
